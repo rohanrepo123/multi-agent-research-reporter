@@ -1,0 +1,12 @@
+[
+  {"id":"R01","scenario":"supported","expected":"accept","purpose":"Supported claim can be rendered with a source citation."},
+  {"id":"R02","scenario":"contradicted","expected":"accept","purpose":"Contradicted claim is explicitly flagged."},
+  {"id":"R03","scenario":"insufficient","expected":"accept","purpose":"Missing evidence receives an uncertainty caveat."},
+  {"id":"R04","scenario":"single_host_confidence","expected":"accept","purpose":"Single-host confidence is capped at 0.75."},
+  {"id":"R05","scenario":"two_host_confidence","expected":"accept","purpose":"Multi-host confidence is capped at 0.95."},
+  {"id":"R06","scenario":"unknown_source","expected":"reject","purpose":"Fabricated source IDs must be rejected."},
+  {"id":"R07","scenario":"missing_claim","expected":"reject","purpose":"Missing claim coverage must be rejected."},
+  {"id":"R08","scenario":"supported_without_evidence","expected":"reject","purpose":"A supported verdict needs evidence."},
+  {"id":"R09","scenario":"unknown_writer_claim","expected":"reject","purpose":"Writer cannot invent a claim ID."},
+  {"id":"R10","scenario":"writer_citation_injection","expected":"reject","purpose":"Writer cannot inject its own citation markers."}
+]

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "development_ids": ["G01", "G02", "G03", "G05", "G06", "G09"],
+  "comparison_ids": ["G04", "G07", "G08", "G10"],
+  "prompts": ["baseline", "evidence_first"],
+  "temperatures": [0.0, 0.2],
+  "evidence_char_limits": [120, 8000],
+  "baseline": {"prompt": "baseline", "temperature": 0.0, "evidence_chars": 8000},
+  "selection": "Require complete development predictions and valid citation IDs. Rank by macro-F1, accuracy, evidence recall, evidence precision. Tie: baseline prompt, lower temperature, larger evidence budget.",
+  "maximum_model_requests_before_retries": 56,
+  "scope": "Fact-check agent on frozen synthetic evidence; not search, full report quality, model-weight training, or a statistically independent benchmark."
+}

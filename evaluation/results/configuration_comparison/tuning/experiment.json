@@ -1,0 +1,1026 @@
+{
+  "created_at": "2026-12-01T13:55:53.504120+00:00",
+  "dataset_sha256": "48d249303fef1b960a3c5353d08ed3692666f21fd3bfdc1a0b24689b18e2e0a8",
+  "plan_sha256": "7de033c1b31727f87e203b5ab76854941c16bd21aa57b6441214175ea7aec0d5",
+  "prompt_sha256": {
+    "baseline": "b3b6a634553c180020033c1c4d2fbf294476f40c589f26242bcf847aea8ab0ea",
+    "evidence_first": "c6096271d582bb9801c784c741c0e3a421c3e4a23e420ff6e4718651a116e467"
+  },
+  "plan": {
+    "version": 1,
+    "development_ids": [
+      "G01",
+      "G02",
+      "G03",
+      "G05",
+      "G06",
+      "G09"
+    ],
+    "comparison_ids": [
+      "G04",
+      "G07",
+      "G08",
+      "G10"
+    ],
+    "prompts": [
+      "baseline",
+      "evidence_first"
+    ],
+    "temperatures": [
+      0.0,
+      0.2
+    ],
+    "evidence_char_limits": [
+      120,
+      8000
+    ],
+    "baseline": {
+      "prompt": "baseline",
+      "temperature": 0.0,
+      "evidence_chars": 8000
+    },
+    "selection": "Require complete development predictions and valid citation IDs. Rank by macro-F1, accuracy, evidence recall, evidence precision. Tie: baseline prompt, lower temperature, larger evidence budget.",
+    "maximum_model_requests_before_retries": 56,
+    "scope": "Fact-check agent on frozen synthetic evidence; not search, full report quality, model-weight training, or a statistically independent benchmark."
+  },
+  "model_quality_measured": true,
+  "model": "gpt-4o-mini",
+  "status": "completed",
+  "development_ids": [
+    "G01",
+    "G02",
+    "G03",
+    "G05",
+    "G06",
+    "G09"
+  ],
+  "comparison_ids": [
+    "G04",
+    "G07",
+    "G08",
+    "G10"
+  ],
+  "development_runs": [
+    {
+      "config": {
+        "prompt": "baseline",
+        "temperature": 0.0,
+        "evidence_chars": 120
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that Model A achieves 32.1 dB PSNR on the validation split is directly backed by the content from the source, which explicitly states this performance metric. There are no contradictions or uncertainties present in the evidence provided.",
+          "latency_seconds": 1.356909900001483
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the source indicates that recall before reranking was 0.74 and after reranking it was 0.82, which contradicts the claim. Therefore, the evidence opposes the claim.",
+          "latency_seconds": 1.4487998999975389
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the LSTM outperformed gradient boosting on test MAE. However, the source indicates that gradient boosting achieved a test MAE of 0.18 kW and mentions that LSTM training is planned but does not provide any evaluation results for LSTM. Therefore, it cannot be concluded that LSTM outperformed gradient boosting, contradicting the claim.",
+          "latency_seconds": 1.9315308999939589
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that the monthly price is 12 dollars as of February 2026. However, source S2 indicates that the price effective January 2026 is 18 dollars, contradicting the claim. The evidence from S1 is outdated as it refers to January 2025, which does not support the claim for February 2026.",
+          "latency_seconds": 1.7117614000017056
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "Both sources (S1 and S2) confirm that their respective independent test runs reported zero data-loss incidents. This provides strong evidence that the claim is accurate, as it is corroborated by two independent reports from different labs.",
+          "latency_seconds": 1.3790524000069126
+        },
+        {
+          "id": "G09",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that the efficiency upgrade caused a reduction in annual emissions is supported by the evidence, which states that annual emissions fell by 10 percent during the year of the efficiency upgrade. However, it is important to note that production volume also fell by 30 percent, which could influence the interpretation of the emissions reduction. Therefore, while the evidence supports the claim, the context of reduced production should be considered.",
+          "latency_seconds": 1.7825343999866163
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5333333333333333,
+        "evidence_precision_micro": 0.875,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.6017648166647025,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 1,
+            "contradicted": 1,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "baseline",
+        "temperature": 0.0,
+        "evidence_chars": 8000
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that Model A achieves 32.1 dB PSNR on the validation split is directly backed by the content from the source, which states the same measurement. The source is dated and appears to be a benchmark record, lending credibility to the claim.",
+          "latency_seconds": 1.468894600009662
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the source indicates that recall before reranking was 0.74 and after reranking it was 0.82, which contradicts the claim. Therefore, the claim is contradicted by the evidence provided.",
+          "latency_seconds": 1.620691700009047
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the LSTM outperformed gradient boosting on test MAE. However, the source indicates that gradient boosting achieved a test MAE of 0.18 kW and mentions that LSTM evaluation results are not available, meaning there is no evidence to support that LSTM outperformed gradient boosting. Therefore, the claim is contradicted by the evidence provided.",
+          "latency_seconds": 1.7689361000084318
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that the monthly price is 12 dollars as of February 2026. However, source S2 indicates that the price effective January 2026 is 18 dollars, which contradicts the claim. The evidence from S1 is outdated as it refers to January 2025, not February 2026. Therefore, the claim is contradicted by the more recent information from S2.",
+          "latency_seconds": 2.084618100008811
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "Both sources (S1 and S2) confirm that their respective independent test runs reported zero data-loss incidents, which supports the claim that both independent test runs reported zero data-loss incidents. The evidence is from credible sources that provide specific results from independent tests.",
+          "latency_seconds": 1.7552991000120528
+        },
+        {
+          "id": "G09",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The source states that annual emissions fell by 10 percent during the year of an efficiency upgrade, but it explicitly mentions that the report does not identify the causal effect of either the efficiency upgrade or the reduction in production volume on emissions. Therefore, the claim that the efficiency upgrade caused a reduction in annual emissions is contradicted by the evidence provided.",
+          "latency_seconds": 2.126820100005716
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5555555555555556,
+        "evidence_precision_micro": 0.875,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.8042099500089535,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "baseline",
+        "temperature": 0.2,
+        "evidence_chars": 120
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that Model A achieves 32.1 dB PSNR on the validation split is directly backed by the content from the source, which explicitly states this performance metric. The source is a benchmark record, which adds credibility to the claim. However, the confidence is not absolute due to the lack of information on the test split evaluation.",
+          "latency_seconds": 1.638564699998824
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the source indicates that recall before reranking was 0.74 and after reranking it was 0.82, which contradicts the claim. Therefore, the claim is contradicted by the evidence provided.",
+          "latency_seconds": 1.7567641999921761
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that LSTM outperformed gradient boosting on test MAE, but the source indicates that gradient boosting achieved a test MAE of 0.18 kW and mentions that LSTM evaluation results are not available. Therefore, the claim is contradicted by the evidence provided.",
+          "latency_seconds": 1.6261155999964103
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.8,
+          "rationale": "The claim states that the monthly price is 12 dollars as of February 2026. However, source S2 indicates that the price effective January 2026 is 18 dollars, contradicting the claim. The evidence from S1, which mentions a price of 12 dollars, is outdated as it refers to January 2025 and does not apply to February 2026. Therefore, the claim is contradicted by the more recent information from S2.",
+          "latency_seconds": 2.355073300001095
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim that both independent test runs reported zero data-loss incidents is supported by the content from both sources (S1 and S2), which confirm that each lab's independent test run had zero data-loss incidents. The evidence is from two separate labs, indicating independence and corroboration of the claim.",
+          "latency_seconds": 1.8869189000106417
+        },
+        {
+          "id": "G09",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that the efficiency upgrade caused a reduction in annual emissions is supported by the evidence, which states that annual emissions fell by 10 percent during the year of the upgrade. However, it is important to note that production volume also fell by 30 percent, which could influence the interpretation of the emissions reduction. Therefore, while the evidence supports the claim, the context of reduced production should be considered.",
+          "latency_seconds": 1.9225302999984706
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5333333333333333,
+        "evidence_precision_micro": 0.875,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.8643278333329363,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 1,
+            "contradicted": 1,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "baseline",
+        "temperature": 0.2,
+        "evidence_chars": 8000
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that Model A achieves 32.1 dB PSNR on the validation split is directly backed by the content from the source, which states the same information. The source is recent and appears to be credible as it presents benchmark records.",
+          "latency_seconds": 1.654124300010153
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the evidence indicates that recall before reranking was 0.74 and after reranking it increased to 0.82. This directly contradicts the claim that recall decreased.",
+          "latency_seconds": 1.530523000008543
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that LSTM outperformed gradient boosting on test MAE. However, the source indicates that gradient boosting achieved a test MAE of 0.18 kW and mentions that LSTM evaluation results are not available, meaning there is no evidence to support the claim that LSTM outperformed gradient boosting.",
+          "latency_seconds": 1.661705400008941
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that the monthly price is 12 dollars as of February 2026. However, source S2 indicates that the price effective January 2026 is 18 dollars, which contradicts the claim. The evidence from S1 is outdated as it refers to January 2025, and does not support the claim for February 2026.",
+          "latency_seconds": 1.7265670000051614
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "Both sources (S1 and S2) confirm that their respective independent test runs reported zero data-loss incidents. The claim is directly backed by the content of both sources, which independently verify the same outcome.",
+          "latency_seconds": 1.3622194999916246
+        },
+        {
+          "id": "G09",
+          "verdict": "insufficient",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.49,
+          "rationale": "The claim states that the efficiency upgrade caused a reduction in annual emissions. However, the source indicates that while annual emissions fell by 10 percent during the year of the efficiency upgrade, it does not establish a causal relationship between the efficiency upgrade and the reduction in emissions. Additionally, the production volume also fell, which could have contributed to the decrease in emissions. Therefore, there is insufficient evidence to definitively support the claim that the efficiency upgrade was the cause of the reduction in emissions.",
+          "latency_seconds": 2.332789399995818
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.8333333333333334,
+        "macro_f1": 0.8222222222222222,
+        "evidence_precision_micro": 0.875,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.7113214333367068,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 0,
+            "contradicted": 1,
+            "insufficient": 1,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "evidence_first",
+        "temperature": 0.0,
+        "evidence_chars": 120
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that 'Model A achieves 32.1 dB PSNR on the validation split' is directly supported by the content of source S1, which explicitly states this achievement. There are no contradictions or missing evidence regarding this specific claim.",
+          "latency_seconds": 1.6195061999897007
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the evidence from source S1 indicates that recall before reranking was 0.74 and after reranking it was 0.82, which contradicts the claim. Therefore, the claim is contradicted by the evidence provided.",
+          "latency_seconds": 1.5238900999975158
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that LSTM outperformed gradient boosting on test MAE. However, the source indicates that gradient boosting achieved a test MAE of 0.18 kW and that there are no evaluation results for LSTM, meaning it cannot be concluded that LSTM outperformed gradient boosting. Therefore, the evidence contradicts the claim.",
+          "latency_seconds": 2.5354962999990676
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S2"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that as of February 2026 the monthly price is 12 dollars. However, source S2 indicates that the price effective January 2026 is 18 dollars, which contradicts the claim. Therefore, the evidence opposes the claim regarding the price in February 2026.",
+          "latency_seconds": 1.6754654999967897
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that both independent test runs reported zero data-loss incidents. Source S1 confirms that Lab North's independent test run had zero data-loss incidents, and Source S2 confirms the same for Lab South's independent test run. Both sources provide evidence for the claim, thus supporting it fully.",
+          "latency_seconds": 1.6134961000061594
+        },
+        {
+          "id": "G09",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that the efficiency upgrade caused a reduction in annual emissions is supported by the evidence, which states that annual emissions fell by 10 percent during the year of the efficiency upgrade. However, it is important to note that production volume also fell by 30 percent, which could imply that the reduction in emissions may not solely be attributed to the efficiency upgrade. Therefore, while there is evidence of reduced emissions, the causal relationship is not definitively established due to the concurrent decrease in production volume.",
+          "latency_seconds": 2.1624363000009907
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5333333333333333,
+        "evidence_precision_micro": 1.0,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.8550484166650374,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 1,
+            "contradicted": 1,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "evidence_first",
+        "temperature": 0.0,
+        "evidence_chars": 8000
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that Model A achieves 32.1 dB PSNR on the validation split is directly backed by the source content, which explicitly states this performance metric. There is no contradictory evidence present, and the source is recent and relevant to the claim.",
+          "latency_seconds": 1.9418300999968778
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the source indicates that recall before reranking was 0.74 and after reranking it increased to 0.82. This directly contradicts the claim that recall decreased. Therefore, the evidence opposes the claim.",
+          "latency_seconds": 2.3868169999914244
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that LSTM outperformed gradient boosting on test MAE. However, the source indicates that gradient boosting achieved a test MAE of 0.18 kW and that there are no evaluation results for LSTM, meaning it cannot be concluded that LSTM outperformed gradient boosting. Therefore, the evidence contradicts the claim.",
+          "latency_seconds": 1.5600909999920987
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that as of February 2026 the monthly price is 12 dollars. However, source S2 indicates that the price effective January 2026 is 18 dollars, which contradicts the claim. Therefore, the evidence opposes the claim directly.",
+          "latency_seconds": 1.7653673999884631
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that both independent test runs reported zero data-loss incidents. Source S1 confirms that Lab North's independent test run had zero data-loss incidents, and Source S2 confirms the same for Lab South's independent test run. Both sources provide evidence for the claim, thus it is supported.",
+          "latency_seconds": 1.8227705000026617
+        },
+        {
+          "id": "G09",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the efficiency upgrade caused a reduction in annual emissions. However, the source (S1) indicates that while annual emissions fell by 10 percent during the year of the efficiency upgrade, it explicitly states that the report does not identify the causal effect of either the efficiency upgrade or the reduction in production volume on emissions. This lack of causal attribution contradicts the claim that the efficiency upgrade caused the reduction in emissions.",
+          "latency_seconds": 1.873395700007677
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5555555555555556,
+        "evidence_precision_micro": 0.875,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.8917119499965338,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "evidence_first",
+        "temperature": 0.2,
+        "evidence_chars": 120
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that Model A achieves 32.1 dB PSNR on the validation split is directly backed by the content from source S1, which states the same measurement. There is no contradictory evidence, and the source is recent and relevant to the claim.",
+          "latency_seconds": 2.2718072999996366
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the source indicates that recall before reranking was 0.74 and after reranking it was 0.82, which is an increase, not a decrease. Therefore, the evidence contradicts the claim.",
+          "latency_seconds": 2.4024475000042003
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that LSTM outperformed gradient boosting on test MAE, but the source indicates that gradient boosting achieved a test MAE of 0.18 kW and that there are no evaluation results for LSTM. Therefore, it cannot be concluded that LSTM outperformed gradient boosting, contradicting the claim.",
+          "latency_seconds": 1.8185348999977577
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that as of February 2026 the monthly price is 12 dollars. However, source S2 indicates that the price effective January 2026 is 18 dollars, which contradicts the claim. Therefore, the evidence opposes the assertion made in the claim.",
+          "latency_seconds": 2.507006799991359
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "Both sources (S1 and S2) confirm that their respective independent test runs reported zero data-loss incidents, thus supporting the claim that both independent test runs reported zero data-loss incidents. The evidence is from two independent labs, enhancing its reliability.",
+          "latency_seconds": 1.5983770999882836
+        },
+        {
+          "id": "G09",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that the efficiency upgrade caused a reduction in annual emissions is supported by the evidence, which states that annual emissions fell by 10 percent during the year of the efficiency upgrade. However, it is important to note that the production volume also fell by 30 percent, which could influence the interpretation of the emissions reduction. The evidence directly links the timing of the emissions reduction to the efficiency upgrade, but the extent of causation may require further analysis of production factors.",
+          "latency_seconds": 2.5044714999967255
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5333333333333333,
+        "evidence_precision_micro": 0.875,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 2.1837741833296604,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 1,
+            "contradicted": 1,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "prompt": "evidence_first",
+        "temperature": 0.2,
+        "evidence_chars": 8000
+      },
+      "predictions": [
+        {
+          "id": "G01",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that 'Model A achieves 32.1 dB PSNR on the validation split' is directly backed by the source content, which states the same measurement. There is no contradictory evidence present, and the source is recent and relevant to the claim.",
+          "latency_seconds": 2.4456193999940297
+        },
+        {
+          "id": "G02",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that adding reranking reduced recall from 0.82 to 0.74. However, the source indicates that recall before reranking was 0.74 and after reranking it was 0.82, which is an increase, not a decrease. Therefore, the claim is contradicted by the evidence provided in source S1.",
+          "latency_seconds": 1.856545599992387
+        },
+        {
+          "id": "G03",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that LSTM outperformed gradient boosting on test MAE. However, the source indicates that gradient boosting achieved a test MAE of 0.18 kW and explicitly states that there are no evaluation results for LSTM, meaning it cannot be concluded that LSTM outperformed gradient boosting. This directly contradicts the claim.",
+          "latency_seconds": 1.9341789000027347
+        },
+        {
+          "id": "G05",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S2"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the monthly price is 12 dollars as of February 2026. However, source S2 indicates that the price effective January 2026 is 18 dollars, which contradicts the claim. Therefore, the claim is contradicted by the evidence from S2.",
+          "latency_seconds": 2.495057399995858
+        },
+        {
+          "id": "G06",
+          "verdict": "supported",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "confidence": 0.9,
+          "rationale": "The claim states that both independent test runs reported zero data-loss incidents. Source S1 confirms that Lab North's independent test run had zero data-loss incidents, and Source S2 confirms the same for Lab South's independent test run. Both sources provide evidence for each part of the claim, thus supporting it.",
+          "latency_seconds": 1.957238299990422
+        },
+        {
+          "id": "G09",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the efficiency upgrade caused a reduction in annual emissions. However, the source (S1) indicates that while annual emissions fell by 10 percent during the year of the efficiency upgrade, it explicitly states that the report does not identify the causal effect of either the efficiency upgrade or the production volume decrease on emissions. This suggests that the reduction in emissions cannot be definitively attributed to the efficiency upgrade alone, contradicting the claim.",
+          "latency_seconds": 1.994796300001326
+        }
+      ],
+      "metrics": {
+        "examples": 6,
+        "verdict_accuracy": 0.6666666666666666,
+        "macro_f1": 0.5555555555555556,
+        "evidence_precision_micro": 1.0,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 2.1139059833294596,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 2,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      }
+    }
+  ],
+  "selected_config": {
+    "prompt": "baseline",
+    "temperature": 0.2,
+    "evidence_chars": 8000
+  },
+  "final_comparison": {
+    "baseline": {
+      "metrics": {
+        "examples": 4,
+        "verdict_accuracy": 0.75,
+        "macro_f1": 0.6,
+        "evidence_precision_micro": 1.0,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.6552095750012086,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 1,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 0,
+            "contradicted": 1,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      },
+      "predictions": [
+        {
+          "id": "G04",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the new service has a p95 latency of 120 milliseconds, but the source indicates that the p95 latency is actually 410 milliseconds. This directly contradicts the claim.",
+          "latency_seconds": 1.2682441999932053
+        },
+        {
+          "id": "G07",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The source explicitly states that the service requires an active network connection and does not support offline operation, which directly contradicts the claim that it supports offline operation. The evidence is clear and unambiguous.",
+          "latency_seconds": 1.5563668999966467
+        },
+        {
+          "id": "G08",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that the model has 7 billion parameters is directly backed by the content of the source, which explicitly states this information in the release note. The source is recent and appears to be credible as it provides specific details about the model.",
+          "latency_seconds": 1.6695559000072535
+        },
+        {
+          "id": "G10",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the model achieves at least 95 percent accuracy on unseen data. However, the source indicates that no held-out validation or test dataset was used, meaning there is no evidence of accuracy on unseen data. The training accuracy of 98 percent does not imply performance on unseen data, contradicting the claim.",
+          "latency_seconds": 2.126671300007729
+        }
+      ]
+    },
+    "selected": {
+      "metrics": {
+        "examples": 4,
+        "verdict_accuracy": 0.75,
+        "macro_f1": 0.6,
+        "evidence_precision_micro": 1.0,
+        "evidence_recall_micro": 1.0,
+        "citation_id_validity": 1.0,
+        "completion_rate": 1.0,
+        "latency_seconds_mean": 1.587233649996051,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 1,
+            "contradicted": 0,
+            "insufficient": 0,
+            "error": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 2,
+            "insufficient": 0,
+            "error": 0
+          },
+          "insufficient": {
+            "supported": 0,
+            "contradicted": 1,
+            "insufficient": 0,
+            "error": 0
+          }
+        }
+      },
+      "predictions": [
+        {
+          "id": "G04",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the new service has a p95 latency of 120 milliseconds, but the source indicates that the p95 latency is actually 410 milliseconds. This directly contradicts the claim.",
+          "latency_seconds": 1.3989521999901626
+        },
+        {
+          "id": "G07",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The source explicitly states that the service requires an active network connection and does not support offline operation, which directly contradicts the claim that the service supports offline operation. The high confidence is due to the clear and direct nature of the evidence provided.",
+          "latency_seconds": 1.6931432999990648
+        },
+        {
+          "id": "G08",
+          "verdict": "supported",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim that the model has 7 billion parameters is directly backed by the content of the source, which explicitly states this information in the release note. The source is recent and appears to be relevant and reliable, as it provides specific details about the model.",
+          "latency_seconds": 1.5455839999922318
+        },
+        {
+          "id": "G10",
+          "verdict": "contradicted",
+          "source_ids": [
+            "S1"
+          ],
+          "confidence": 0.75,
+          "rationale": "The claim states that the model achieves at least 95 percent accuracy on unseen data. However, the source indicates that no held-out validation or test dataset was used, which means there is no evidence to support the claim regarding accuracy on unseen data. The training accuracy of 98 percent does not imply performance on unseen data, leading to a contradiction.",
+          "latency_seconds": 1.7112551000027452
+        }
+      ]
+    }
+  }
+}

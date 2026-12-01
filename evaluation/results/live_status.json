@@ -1,0 +1,10 @@
+{
+  "status": "not_run",
+  "model_quality_measured": false,
+  "reason": "No OPENAI_API_KEY or project .env; live startup also encountered an installed dotenv dependency ImportError.",
+  "verdict_accuracy": null,
+  "macro_f1": null,
+  "evidence_precision_micro": null,
+  "evidence_recall_micro": null,
+  "live_latency_seconds": null
+}

@@ -1,0 +1,52 @@
+"""Evidence acquisition and cross-model integrity checks."""
+import hashlib
+import logging
+from datetime import datetime, timezone
+
+from models import Source
+from tools.scrape import public_url
+
+logger = logging.getLogger(__name__)
+
+
+def acquire(queries, sources, search, scraper, settings, limit=None):
+    sources = dict(sources)
+    warnings = []
+    capacity = settings.max_sources if limit is None else limit
+    for query in queries:
+        if len(sources) >= capacity:
+            break
+        try:
+            hits = search.search(query, settings.search_results)
+        except Exception as exc:
+            logger.warning("Search failed (%s)", type(exc).__name__)
+            warnings.append(f"A search failed ({type(exc).__name__}).")
+            continue
+        for hit in hits:
+            if len(sources) >= capacity:
+                break
+            try:
+                url = public_url(hit.url)
+                source_id = "S" + hashlib.sha256(url.encode()).hexdigest()[:12]
+                if source_id in sources:
+                    continue
+                content = scraper.scrape(url)
+                sources[source_id] = Source(
+                    id=source_id, url=url, title=hit.title, content=content,
+                    retrieved_at=datetime.now(timezone.utc).isoformat(),
+                )
+            except Exception as exc:
+                logger.warning("Source retrieval failed (%s)", type(exc).__name__)
+                warnings.append(f"A source could not be retrieved ({type(exc).__name__}).")
+    return sources, warnings
+
+
+def evidence_payload(sources):
+    return [source.model_dump() for source in sources.values()]
+
+
+def validate_source_ids(items, sources):
+    for item in items:
+        unknown = set(item.source_ids) - sources.keys()
+        if unknown:
+            raise ValueError(f"Model referenced unknown source IDs: {sorted(unknown)}")

@@ -1,0 +1,138 @@
+{
+  "mode": "offline_contracts",
+  "model_quality_measured": false,
+  "metrics": {
+    "case_pass_rate": 1.0,
+    "valid_fixture_acceptance": 1.0,
+    "invalid_fixture_rejection": 1.0
+  },
+  "cases": [
+    {
+      "id": "R01",
+      "scenario": "supported",
+      "expected": "accept",
+      "observed": "accept",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "evidence_audit": true,
+        "source_references": true,
+        "uncertainty_disclosure": true
+      },
+      "latency_seconds": 0.00034420000156387687
+    },
+    {
+      "id": "R02",
+      "scenario": "contradicted",
+      "expected": "accept",
+      "observed": "accept",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "evidence_audit": true,
+        "source_references": true,
+        "uncertainty_disclosure": true
+      },
+      "latency_seconds": 0.00021989998640492558
+    },
+    {
+      "id": "R03",
+      "scenario": "insufficient",
+      "expected": "accept",
+      "observed": "accept",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "evidence_audit": true,
+        "source_references": true,
+        "uncertainty_disclosure": true
+      },
+      "latency_seconds": 0.00014649999502580613
+    },
+    {
+      "id": "R04",
+      "scenario": "single_host_confidence",
+      "expected": "accept",
+      "observed": "accept",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "evidence_audit": true,
+        "source_references": true,
+        "uncertainty_disclosure": true
+      },
+      "latency_seconds": 9.639999188948423e-05
+    },
+    {
+      "id": "R05",
+      "scenario": "two_host_confidence",
+      "expected": "accept",
+      "observed": "accept",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "evidence_audit": true,
+        "source_references": true,
+        "uncertainty_disclosure": true
+      },
+      "latency_seconds": 8.589999924879521e-05
+    },
+    {
+      "id": "R06",
+      "scenario": "unknown_source",
+      "expected": "reject",
+      "observed": "reject",
+      "passed": true,
+      "checks": {
+        "intended_guard": true
+      },
+      "latency_seconds": 2.130000211764127e-05
+    },
+    {
+      "id": "R07",
+      "scenario": "missing_claim",
+      "expected": "reject",
+      "observed": "reject",
+      "passed": true,
+      "checks": {
+        "intended_guard": true
+      },
+      "latency_seconds": 1.2799995602108538e-05
+    },
+    {
+      "id": "R08",
+      "scenario": "supported_without_evidence",
+      "expected": "reject",
+      "observed": "reject",
+      "passed": true,
+      "checks": {
+        "intended_guard": true
+      },
+      "latency_seconds": 1.09999964479357e-05
+    },
+    {
+      "id": "R09",
+      "scenario": "unknown_writer_claim",
+      "expected": "reject",
+      "observed": "reject",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "intended_guard": true
+      },
+      "latency_seconds": 3.3899996196851134e-05
+    },
+    {
+      "id": "R10",
+      "scenario": "writer_citation_injection",
+      "expected": "reject",
+      "observed": "reject",
+      "passed": true,
+      "checks": {
+        "confidence_ceiling": true,
+        "intended_guard": true
+      },
+      "latency_seconds": 3.360000846441835e-05
+    }
+  ]
+}

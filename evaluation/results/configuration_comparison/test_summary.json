@@ -1,0 +1,8 @@
+{
+  "passed": 48,
+  "failed": 0,
+  "duration_seconds": 3.62,
+  "runtime": "Anaconda Python 3.13",
+  "contract_cases_passed": 10,
+  "contract_cases_total": 10
+}
