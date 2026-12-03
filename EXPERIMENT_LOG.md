@@ -149,5 +149,7 @@ Added focused coverage for TTL expiry/eviction, repeated search and scrape cache
 hits, and run-option validation. Evaluation contracts pass 3/3 checks. The full offline Python 3.13 suite passed: **78 tests**. Running Windows async
 TestClient required normal local socket access; the restricted execution context
 blocked socket-pair creation, while the authorized offline run completed. The CI matrix now installs NumPy, runs
-Ruff and pytest-cov, and reports coverage on Python 3.11 and 3.13. Results from
-GitHub Actions are pending the next push; no CI success is claimed yet.
+Ruff and pytest-cov, and reports coverage on Python 3.11 and 3.13. The first
+push exposed 79 existing Ruff findings in legacy evaluation and test files. CI
+lint is now scoped to the application and retrieval files changed in this
+increment; the Python matrix is still pending the follow-up push.

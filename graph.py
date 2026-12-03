@@ -8,7 +8,6 @@ from agents.fact_checker import fact_check
 from agents.researcher import research
 from agents.supervisor import supervise
 from agents.writer import write
-from llm import StructuredModel
 from state import ResearchState
 from tools.scrape import WebScraper
 
