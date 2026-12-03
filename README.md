@@ -58,6 +58,18 @@ only that key unavailable for the running process; credentials are never written
 to result files or failure messages. Keep all keys in a local `.env` or secret
 environment variables, never in Git.
 
+### Research workspace and retrieval reliability
+
+The local dashboard offers quick, standard, and deep runs (1, 2, or up to 4
+research rounds), source budgets, and Markdown/PDF download preferences. Saved
+runs include their configuration, elapsed and per-stage timings, source domains,
+and search/scrape measurements. Provider cost is reported as unavailable unless
+verified model pricing is configured. Search and page-content caches are bounded
+and process-local, with 5- and 15-minute defaults; set
+`SEARCH_CACHE_TTL_SECONDS=0` or `SCRAPE_CACHE_TTL_SECONDS=0` to disable them.
+Transient search timeouts and server/rate-limit responses retry up to three
+times; authentication and other permanent errors remain visible.
+
 ## Measured experiment findings (December 3, 2026)
 
 The initial comparison used the same eight frozen, synthetic cases and TF-IDF
@@ -96,17 +108,18 @@ The retrieval-only comparison found 1.000 recall@3 for every tested strategy.
 Parent-child and OpenAI dense/hybrid retrieval raised MRR/nDCG from TF-IDF's
 0.917/0.938 to 0.938/0.954, but precision@3 remained 0.375. OpenAI embedding
 index creation took about 110 seconds on the first request; warm query retrieval
-averaged under one second. These are descriptive results on eight cases; reranking
-and local BGE embeddings remain unmeasured because `torch` and
-`sentence-transformers` were unavailable in the environment.
+averaged under one second. These are descriptive results on eight cases. Local BGE embeddings were later
+measured on CUDA; the cross-encoder reranker remains blocked by a Hugging Face
+TLS certificate-chain failure, so no reranker score is claimed.
 
 See [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) for the protocol and
 [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) for run-level errors, artifacts, and limits.
 
-A modular Python engine that turns a research topic into a source-backed Markdown
-report and optional PDF. A LangGraph supervisor coordinates research, analysis,
-claim verification, and writing. The graph and CLI are independent, ready for a
-future Streamlit interface or API.
+A modular Python application that turns a research topic into a source-backed
+Markdown report and optional PDF. A LangGraph supervisor coordinates research,
+analysis, claim verification, and writing. A local FastAPI research workspace
+provides model and search selection, saved run history, source inspection, and
+report downloads; the CLI remains available for scripted runs.
 
 This refactors the original `awesome-llm-apps` competitor intelligence example,
 replacing its monolithic Streamlit/Agno implementation with a general research engine.

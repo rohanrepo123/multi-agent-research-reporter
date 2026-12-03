@@ -52,3 +52,19 @@ def test_retrieval_limits(monkeypatch, headers, body, error):
     with httpx.Client(transport=transport) as client:
         with pytest.raises(ValueError, match=error):
             WebScraper()._direct(client, "https://example.org")
+
+
+def test_scraper_cache_returns_repeat_content_without_second_request(monkeypatch):
+    monkeypatch.setattr("tools.scrape.public_url", lambda url: url)
+    calls = []
+
+    def handler(request):
+        calls.append(request.url)
+        return httpx.Response(200, headers={"content-type": "text/plain"}, content="evidence " * 20)
+
+    scraper = WebScraper(cache_ttl_seconds=30)
+    client_type = httpx.Client
+    monkeypatch.setattr("httpx.Client", lambda **kwargs: client_type(transport=httpx.MockTransport(handler)))
+    assert scraper.scrape("https://example.org/page") == scraper.scrape("https://example.org/page")
+    assert len(calls) == 1
+    assert scraper.events[-1]["status"] == "cache_hit"

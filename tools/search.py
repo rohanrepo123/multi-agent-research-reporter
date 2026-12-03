@@ -1,12 +1,33 @@
 """Search adapters for configured API providers."""
 
+import httpx
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_random_exponential
+
 from models import SearchHit
+
+
+def _retryable_search_error(exc):
+    if isinstance(exc, (httpx.TimeoutException, httpx.NetworkError)):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        status = exc.response.status_code
+        return status in (408, 425, 429) or status >= 500
+    return False
+
+
+_search_retry = retry(
+    retry=retry_if_exception(_retryable_search_error),
+    stop=stop_after_attempt(3),
+    wait=wait_random_exponential(multiplier=0.2, min=0.2, max=2),
+    reraise=True,
+)
 
 
 class TavilySearch:
     def __init__(self, key):
         self.key = key
 
+    @_search_retry
     def search(self, query, limit):
         import httpx
         response = httpx.post("https://api.tavily.com/search", headers={"Authorization": "Bearer " + self.key},
@@ -16,14 +37,21 @@ class TavilySearch:
                 for r in response.json()["results"]]
 
 class HybridSearch:
-    def __init__(self, backends):
+    def __init__(self, backends, cache_ttl_seconds=0):
+        from tools.cache import TTLCache
         self.backends = backends
         self.events = []
+        self.cache = TTLCache(cache_ttl_seconds)
 
     def search(self, query, limit):
         from concurrent.futures import ThreadPoolExecutor
         import time
         from urllib.parse import urldefrag
+        cache_key = (query.strip().casefold(), limit)
+        cached = self.cache.get(cache_key)
+        if cached is not None:
+            self.events.append({"provider": "search_cache", "status": "hit", "latency_seconds": 0.0})
+            return cached
         scores, hits = {}, {}
         def call(backend):
             start = time.perf_counter()
@@ -41,12 +69,15 @@ class HybridSearch:
                     scores[key] = scores.get(key, 0) + 1/(60+rank)
         if not hits:
             raise RuntimeError("all_search_providers_failed_or_empty")
-        return [hits[key] for key in sorted(scores, key=scores.get, reverse=True)[:limit]]
+        result = [hits[key] for key in sorted(scores, key=scores.get, reverse=True)[:limit]]
+        self.cache.set(cache_key, result)
+        return result
 
 class FirecrawlSearch:
     def __init__(self, key):
         self.key = key
 
+    @_search_retry
     def search(self, query, limit):
         import httpx
         with httpx.Client(timeout=30) as client:
@@ -72,7 +103,7 @@ def make_search(settings):
             backends.append(FirecrawlSearch(settings.firecrawl_api_key.get_secret_value()))
         elif mode == "firecrawl":
             raise ValueError("missing_firecrawl_key")
-    search = HybridSearch(backends)
+    search = HybridSearch(backends, getattr(settings, "search_cache_ttl_seconds", 0))
     if mode == "hybrid":
         for name, configured in (("TavilySearch", settings.tavily_api_key),
                                  ("FirecrawlSearch", settings.firecrawl_api_key)):

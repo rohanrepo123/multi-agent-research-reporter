@@ -14,6 +14,7 @@ class Source(Schema):
     title: str
     content: str
     retrieved_at: str
+    domain: str | None = None
 
 
 class SearchHit(Schema):

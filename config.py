@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     search_results: int = Field(default=3, ge=1, le=5)
     request_timeout: float = Field(default=30, ge=1, le=120)
     source_char_limit: int = Field(default=8000, ge=500, le=16000)
+    search_cache_ttl_seconds: int = Field(default=300, ge=0, le=86400)
+    scrape_cache_ttl_seconds: int = Field(default=900, ge=0, le=86400)
 
     @model_validator(mode="after")
     def validate_credentials(self):

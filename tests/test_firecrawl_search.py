@@ -22,3 +22,25 @@ def test_search_does_not_hide_authentication_errors(monkeypatch):
     monkeypatch.setattr("httpx.Client", lambda **kwargs: client)
     with pytest.raises(httpx.HTTPStatusError):
         FirecrawlSearch("test-key").search("test", 2)
+
+
+def test_tavily_retries_transient_server_error(monkeypatch):
+    from tools.search import TavilySearch
+    calls = []
+
+    def post(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            response = httpx.Response(503)
+        else:
+            response = httpx.Response(200, json={"results": [
+                {"url": "https://example.org", "title": "Example", "content": "Snippet"},
+            ]})
+        request = httpx.Request("POST", "https://api.tavily.com/search")
+        response.request = request
+        return response
+
+    monkeypatch.setattr("httpx.post", post)
+    result = TavilySearch("test-key").search("query", 1)
+    assert len(calls) == 2
+    assert result[0].title == "Example"

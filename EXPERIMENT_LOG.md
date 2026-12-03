@@ -131,3 +131,23 @@ Local BGE embeddings and cross-encoder reranking were blocked by missing
 stopped after slow downloads. The OpenRouter quota also blocked completion of
 the Ultra parent-child run. No DeepEval judge metrics or three-repeat variance
 estimate were run. These remain explicit follow-ups; no reranker win is claimed.
+
+## Application workflow and CI improvements (December 4, 2026)
+
+The local dashboard now lets a researcher select quick, standard, or deep work
+(1, 2, or up to 4 research rounds), source budget, and Markdown/PDF downloads.
+Run records preserve that configuration and include stage timestamps, elapsed
+time, source domain, and search/scrape measurements. Model spend remains marked
+unavailable because no verified price table is bundled with the project.
+
+Search results and fetched page text use bounded, in-process TTL caches. Defaults
+are five minutes for search and fifteen minutes for page content; set either
+`SEARCH_CACHE_TTL_SECONDS` or `SCRAPE_CACHE_TTL_SECONDS` to zero to disable that
+cache. Cache contents are process-local and are not shared across restarts.
+
+Added focused coverage for TTL expiry/eviction, repeated search and scrape cache
+hits, and run-option validation. Evaluation contracts pass 3/3 checks. The full offline Python 3.13 suite passed: **78 tests**. Running Windows async
+TestClient required normal local socket access; the restricted execution context
+blocked socket-pair creation, while the authorized offline run completed. The CI matrix now installs NumPy, runs
+Ruff and pytest-cov, and reports coverage on Python 3.11 and 3.13. Results from
+GitHub Actions are pending the next push; no CI success is claimed yet.

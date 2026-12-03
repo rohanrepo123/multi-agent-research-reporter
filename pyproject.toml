@@ -2,7 +2,6 @@
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = ["-p", "no:deepeval"]
-asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 110

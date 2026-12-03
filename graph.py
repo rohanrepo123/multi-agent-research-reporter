@@ -21,6 +21,7 @@ def build_graph(settings, *, model=None, search=None, scraper=None, checkpointer
     scraper = scraper if scraper is not None else WebScraper(
         settings.request_timeout, settings.source_char_limit,
         settings.firecrawl_api_key.get_secret_value() if settings.firecrawl_api_key else None,
+        getattr(settings, "scrape_cache_ttl_seconds", 0),
     )
     graph = StateGraph(ResearchState)
     graph.add_node("supervisor", partial(supervise, model=model, settings=settings))

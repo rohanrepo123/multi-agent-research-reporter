@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import threading
 import uuid
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response
@@ -92,7 +93,8 @@ def runs():
     for path in sorted(RUNS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         try:
             row = read_run(path.stem)
-            result.append({k: row.get(k) for k in ("id", "topic", "status", "model", "created_at", "source_count")})
+            result.append({k: row.get(k) for k in ("id", "topic", "status", "model", "created_at",
+                                                    "source_count", "elapsed_seconds")})
         except (ValueError, OSError):
             continue
     return result
@@ -108,6 +110,8 @@ class RunRequest(BaseModel):
     model: str = MODELS[0]
     search_provider: str = "hybrid"
     max_sources: int = Field(default=8, ge=2, le=12)
+    research_depth: Literal["quick", "standard", "deep"] = "standard"
+    output_format: Literal["markdown", "pdf", "both"] = "both"
 
 
 def perform_research(run_id, request):
@@ -121,21 +125,31 @@ def perform_research(run_id, request):
         from config import Settings
         from graph import build_graph
         from state import initial_state
+        from tools.scrape import WebScraper
         load_environment()
         settings = Settings(llm_provider=provider(request.model),
                             **{provider(request.model) + "_model": request.model},
-                            max_sources=request.max_sources, search_provider=request.search_provider)
+                            max_sources=request.max_sources, search_provider=request.search_provider,
+                            max_research_rounds={"quick": 1, "standard": 2, "deep": 4}[request.research_depth])
         from tools.search import make_search
         search = make_search(settings)
+        scraper = WebScraper(settings.request_timeout, settings.source_char_limit,
+                             settings.firecrawl_api_key.get_secret_value() if settings.firecrawl_api_key else None,
+                             settings.scrape_cache_ttl_seconds)
         gateway = Gateway(request.model, settings)
-        graph = build_graph(settings, model=gateway, search=search)
-        row.update(status="running")
+        graph = build_graph(settings, model=gateway, search=search, scraper=scraper)
+        row.update(status="running", started_at=timestamp())
         atomic_json(path, row)
         state = initial_state(request.topic)
+        import time
+        started = time.perf_counter()
         for update in graph.stream(state, config={"recursion_limit": 40}, stream_mode="updates"):
             for stage, values in update.items():
                 state.update(values)
-                row["events"].append({"stage": stage, "at": timestamp()})
+                elapsed = time.perf_counter() - started
+                row["events"].append({"stage": stage, "at": timestamp(), "elapsed_seconds": round(elapsed, 3)})
+                row["current_stage"] = stage
+                row["elapsed_seconds"] = round(elapsed, 3)
                 row["source_count"] = len(state.get("sources", {}))
                 row["sources"] = [s.model_dump() for s in state.get("sources", {}).values()]
                 row["warnings"] = state.get("warnings", [])
@@ -144,7 +158,7 @@ def perform_research(run_id, request):
                 atomic_json(path, row)
         if not row.get("report"):
             raise RuntimeError("no_report_generated")
-        row.update(status="complete", completed_at=timestamp())
+        row.update(status="complete", completed_at=timestamp(), elapsed_seconds=round(time.perf_counter() - started, 3))
     except Exception as exc:
         from openrouter_client import ProviderFailure
         code = (exc.code if isinstance(exc, ProviderFailure) else
@@ -157,6 +171,15 @@ def perform_research(run_id, request):
             row["model_measurements"] = gateway.measurements
         if search:
             row["search_measurements"] = search.events
+        row["scrape_measurements"] = getattr(locals().get("scraper"), "events", [])
+        row["cost_estimate"] = None
+        row["cost_status"] = "unavailable_without_verified_model_pricing"
+        if row.get("started_at") and row.get("elapsed_seconds") is None:
+            try:
+                row["elapsed_seconds"] = round((datetime.now(timezone.utc) - datetime.fromisoformat(
+                    row["started_at"])).total_seconds(), 3)
+            except (ValueError, TypeError):
+                pass
         atomic_json(path, row)
         with active_lock:
             active_id = None
@@ -171,6 +194,10 @@ def start_run(request: RunRequest):
         raise HTTPException(422, "Enter a research topic.")
     if request.search_provider not in ("tavily", "firecrawl", "hybrid"):
         raise HTTPException(422, "Unknown search provider")
+    if request.research_depth not in ("quick", "standard", "deep"):
+        raise HTTPException(422, "Research depth must be quick, standard, or deep.")
+    if request.output_format not in ("markdown", "pdf", "both"):
+        raise HTTPException(422, "Output format must be markdown, pdf, or both.")
     if not credential(request.model):
         raise HTTPException(409, "Add the selected provider key to the server .env file.")
     with active_lock:
@@ -179,8 +206,13 @@ def start_run(request: RunRequest):
         active_id = str(uuid.uuid4())
         run_id = active_id
         row = {"id": run_id, "topic": request.topic.strip(), "model": request.model,
+               "configuration": {"search_provider": request.search_provider,
+                                 "max_sources": request.max_sources,
+                                 "research_depth": request.research_depth,
+                                 "output_format": request.output_format},
                "status": "queued", "created_at": timestamp(), "events": [], "sources": [],
-               "source_count": 0, "report": "", "warnings": []}
+               "source_count": 0, "report": "", "warnings": [], "elapsed_seconds": None,
+               "cost_estimate": None, "cost_status": "unavailable_without_verified_model_pricing"}
         try:
             atomic_json(RUNS / (run_id + ".json"), row)
             executor.submit(perform_research, run_id, request)

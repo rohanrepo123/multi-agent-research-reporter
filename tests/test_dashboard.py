@@ -56,3 +56,11 @@ def test_api_has_no_evaluation_write():
         assert client.post('/api/runs',headers={'Origin':'https://outside.example'},json={}).status_code==403
         cfg=client.get('/api/config').json()
         assert 'keys' not in cfg
+
+
+def test_run_request_accepts_and_validates_depth_and_format():
+    from dashboard import RunRequest
+    assert RunRequest(topic="Research question", research_depth="deep", output_format="pdf").research_depth == "deep"
+    import pytest
+    with pytest.raises(ValueError):
+        RunRequest(topic="Research question", research_depth="extreme")

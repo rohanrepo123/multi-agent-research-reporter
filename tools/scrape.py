@@ -25,13 +25,23 @@ def public_url(url: str) -> str:
 
 
 class WebScraper:
-    def __init__(self, timeout: float = 30, char_limit: int = 8000, firecrawl_key: str | None = None):
+    def __init__(self, timeout: float = 30, char_limit: int = 8000, firecrawl_key: str | None = None,
+                 cache_ttl_seconds: int = 0):
+        from tools.cache import TTLCache
         self.timeout, self.char_limit, self.firecrawl_key = timeout, char_limit, firecrawl_key
+        self.cache = TTLCache(cache_ttl_seconds)
+        self.events = []
 
     @retry(stop=stop_after_attempt(3), wait=wait_random_exponential(min=1, max=5),
            retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError)), reraise=True)
     def scrape(self, url: str) -> str:
         url = public_url(url)
+        cached = self.cache.get(url)
+        if cached is not None:
+            self.events.append({"status": "cache_hit", "url": url, "latency_seconds": 0.0})
+            return cached
+        import time
+        started = time.perf_counter()
         with httpx.Client(timeout=self.timeout, follow_redirects=False, trust_env=False) as client:
             if self.firecrawl_key:
                 response = client.post("https://api.firecrawl.dev/v2/scrape", json={
@@ -47,6 +57,9 @@ class WebScraper:
         text = text.strip()[:self.char_limit]
         if len(text) < 80:
             raise ValueError("Source has insufficient readable content.")
+        self.cache.set(url, text)
+        self.events.append({"status": "complete", "url": url,
+                            "latency_seconds": time.perf_counter() - started})
         return text
 
     def _direct(self, client: httpx.Client, url: str) -> str:

@@ -2,6 +2,7 @@
 import hashlib
 import logging
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 from models import Source
 from tools.scrape import public_url
@@ -34,6 +35,7 @@ def acquire(queries, sources, search, scraper, settings, limit=None):
                 sources[source_id] = Source(
                     id=source_id, url=url, title=hit.title, content=content,
                     retrieved_at=datetime.now(timezone.utc).isoformat(),
+                    domain=urlsplit(url).hostname,
                 )
             except Exception as exc:
                 logger.warning("Source retrieval failed (%s)", type(exc).__name__)
