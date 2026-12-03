@@ -153,3 +153,5 @@ Ruff and pytest-cov, and reports coverage on Python 3.11 and 3.13. The first
 push exposed 79 existing Ruff findings in legacy evaluation and test files. CI
 lint is now scoped to the application and retrieval files changed in this
 increment; the Python matrix is still pending the follow-up push.
+The first 3.11 test attempt then exposed a missing `scikit-learn` development
+dependency in benchmark imports; it has been added to the dev requirements.
