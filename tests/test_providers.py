@@ -22,6 +22,22 @@ def test_stream_timing_and_usage():
     assert result['usage']['output_tokens']==1
 
 
+def test_openrouter_gateway_retries_next_key_after_stream_failure():
+    class Failing:
+        def stream(self, *args, **kwargs):
+            raise RuntimeError('temporary network error')
+            yield
+    class Good:
+        def stream(self, *args, **kwargs):
+            yield AIMessageChunk(content='recovered', usage_metadata={'input_tokens':1,'output_tokens':1,'total_tokens':2})
+    gateway=object.__new__(Gateway)
+    gateway.model=MODELS[0];gateway.clients=[Failing(),Good()];gateway.client=gateway.clients[0]
+    gateway.measurements=[];gateway.last={}
+    result=gateway.complete(MODELS[0],[])
+    assert result['text']=='recovered'
+    assert result['key_slot']==2
+
+
 def test_search_fusion_and_partial_failure():
     class Good:
         def search(self,q,k):return [SearchHit(url='https://example.com/a',title='A',snippet='a')]
@@ -40,6 +56,18 @@ def test_failures_do_not_disappear_from_success_rate():
     assert result['verdict_accuracy']==0.5
     assert result['completed_verdict_accuracy']==1
     assert result['macro_f1'] < 1
+    assert result['p95_latency_seconds']==1
+    assert result['verdict_accuracy_wilson_95_ci'][0] < result['verdict_accuracy']
+
+
+def test_retrieval_only_summary_does_not_misreport_model_accuracy():
+    rows=[dict(model='m',architecture='bge_dense',status='retrieval_only',retrieval_recall=1.0,
+               retrieval_precision=0.5,mrr=1.0,ndcg=1.0,retrieval_latency_seconds=0.1)]
+    result=summarize(rows)[0]
+    assert result['evaluation_mode']=='retrieval_only'
+    assert result['success_rate']==1
+    assert result['verdict_accuracy'] is None
+    assert result['macro_f1'] is None
 
 
 def test_search_provider_configuration_has_no_duckduckgo_fallback():

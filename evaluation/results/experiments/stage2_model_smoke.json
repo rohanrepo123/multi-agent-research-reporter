@@ -61,7 +61,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3.5-lightning:free|tfidf|G05|0",
@@ -148,7 +151,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|tfidf|G05|0",
@@ -207,17 +213,44 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     }
   ],
   "summary": [
     {
       "model": "gpt-4o-mini",
       "architecture": "tfidf",
+      "evaluation_mode": "generation",
       "cases": 1,
       "generated": 1,
       "success_rate": 1.0,
       "verdict_accuracy": 1.0,
+      "completed_verdict_accuracy": 1.0,
+      "macro_f1": 0.3333,
+      "confusion_matrix": {
+        "supported": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "contradicted": 1,
+          "insufficient": 0,
+          "error": 0
+        },
+        "insufficient": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        }
+      },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -232,6 +265,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.2065,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.3333,
       "mrr": 1.0,
@@ -244,8 +281,16 @@
       "output_tokens_per_second": 18.8431,
       "retrieval_latency_seconds": 0.001,
       "p95_latency_seconds": 3.3964734000001044,
+      "p50_latency_seconds": 3.3964734000001044,
+      "p95_retrieval_latency_seconds": 0.0009776000006240793,
+      "mean_end_to_end_latency_seconds": 3.3975,
+      "p95_end_to_end_latency_seconds": 3.3974510000007285,
+      "mean_output_tokens": 64,
+      "p95_output_tokens": 64.0,
+      "citation_precision_micro": 1.0,
       "delta_from_tfidf": {
         "verdict_accuracy": 0.0,
+        "macro_f1": 0.0,
         "retrieval_recall": 0.0,
         "ndcg": 0.0,
         "latency_seconds": 0.0
@@ -254,10 +299,34 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "tfidf",
+      "evaluation_mode": "generation",
       "cases": 1,
       "generated": 1,
       "success_rate": 1.0,
       "verdict_accuracy": 1.0,
+      "completed_verdict_accuracy": 1.0,
+      "macro_f1": 0.3333,
+      "confusion_matrix": {
+        "supported": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "contradicted": 1,
+          "insufficient": 0,
+          "error": 0
+        },
+        "insufficient": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        }
+      },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -272,6 +341,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.2065,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.3333,
       "mrr": 1.0,
@@ -284,8 +357,16 @@
       "output_tokens_per_second": 49.3977,
       "retrieval_latency_seconds": 0.001,
       "p95_latency_seconds": 8.684608899999148,
+      "p50_latency_seconds": 8.684608899999148,
+      "p95_retrieval_latency_seconds": 0.0009776000006240793,
+      "mean_end_to_end_latency_seconds": 8.6856,
+      "p95_end_to_end_latency_seconds": 8.685586499999772,
+      "mean_output_tokens": 429,
+      "p95_output_tokens": 429.0,
+      "citation_precision_micro": 1.0,
       "delta_from_tfidf": {
         "verdict_accuracy": 0.0,
+        "macro_f1": 0.0,
         "retrieval_recall": 0.0,
         "ndcg": 0.0,
         "latency_seconds": 0.0
@@ -294,10 +375,36 @@
     {
       "model": "nvidia/nemotron-3.5-lightning:free",
       "architecture": "tfidf",
+      "evaluation_mode": "generation",
       "cases": 1,
       "generated": 0,
       "success_rate": 0.0,
-      "verdict_accuracy": null,
+      "verdict_accuracy": 0.0,
+      "completed_verdict_accuracy": null,
+      "macro_f1": 0.0,
+      "confusion_matrix": {
+        "supported": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 1
+        },
+        "insufficient": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        }
+      },
+      "failures": {
+        "OpenAIConnectionError": 1
+      },
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -312,6 +419,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0,
+        0.7935
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.3333,
       "mrr": 1.0,
@@ -324,8 +435,16 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 0.001,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 0.0009776000006240793,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
-        "verdict_accuracy": null,
+        "verdict_accuracy": 0.0,
+        "macro_f1": 0.0,
         "retrieval_recall": 0.0,
         "ndcg": 0.0,
         "latency_seconds": null
@@ -334,10 +453,34 @@
     {
       "model": "openai/gpt-oss-120b",
       "architecture": "tfidf",
+      "evaluation_mode": "generation",
       "cases": 1,
       "generated": 1,
       "success_rate": 1.0,
       "verdict_accuracy": 1.0,
+      "completed_verdict_accuracy": 1.0,
+      "macro_f1": 0.3333,
+      "confusion_matrix": {
+        "supported": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "contradicted": 1,
+          "insufficient": 0,
+          "error": 0
+        },
+        "insufficient": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient": 0,
+          "error": 0
+        }
+      },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -352,6 +495,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.2065,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.3333,
       "mrr": 1.0,
@@ -364,8 +511,16 @@
       "output_tokens_per_second": 245.8421,
       "retrieval_latency_seconds": 0.001,
       "p95_latency_seconds": 1.2691075000002456,
+      "p50_latency_seconds": 1.2691075000002456,
+      "p95_retrieval_latency_seconds": 0.0009776000006240793,
+      "mean_end_to_end_latency_seconds": 1.2701,
+      "p95_end_to_end_latency_seconds": 1.2700851000008697,
+      "mean_output_tokens": 312,
+      "p95_output_tokens": 312.0,
+      "citation_precision_micro": 1.0,
       "delta_from_tfidf": {
         "verdict_accuracy": 0.0,
+        "macro_f1": 0.0,
         "retrieval_recall": 0.0,
         "ndcg": 0.0,
         "latency_seconds": 0.0
@@ -468,5 +623,9 @@
     "Web search is used for research; controlled evaluations freeze the corpus for fair comparisons."
   ],
   "updated_at": "2026-12-03T16:44:00.942065+00:00",
-  "index_setup": {}
+  "index_setup": {},
+  "posthoc_aggregation": {
+    "method": "Recomputed summary from saved per-case rows; no provider/model calls rerun.",
+    "includes": "p50/p95 generation and retrieval latency, combined latency, token p95, Wilson 95% accuracy interval, and micro citation precision where case rows support it."
+  }
 }

@@ -24,6 +24,8 @@ def load_environment():
 def configured_keys():
     load_environment()
     names = ["OPENROUTER_API_KEY", "OPENROUTER_API_KEY_BACKUP", "OPENROUTER_API_KEY_BACKUP2"]
+    names += sorted((name for name in os.environ if re.fullmatch(r"OPENROUTER_API_KEY_\d+", name)),
+                    key=lambda name: int(name.rsplit("_", 1)[1]))
     values = [os.getenv(n, "").strip() for n in names]
     values += re.split(r"[,;\n]", os.getenv("OPENROUTER_API_KEYS", ""))
     return list(dict.fromkeys(v.strip() for v in values if v.strip()))
@@ -61,6 +63,8 @@ class OpenRouterClient:
         self.interval = max(0, float(os.getenv("OPENROUTER_MIN_INTERVAL", "4")))
         self.max_attempts = max(1, int(os.getenv("OPENROUTER_MAX_ATTEMPTS", "5")))
         self.disabled = set()
+        self.daily_quota_exhausted = set()
+        self.cooldowns = {}
         self.cursor = 0
         self.next_allowed = 0.0
         self.lock = threading.Lock()
@@ -95,8 +99,6 @@ class OpenRouterClient:
             raise ProviderFailure("model_not_allowed")
         if not self.keys:
             raise ProviderFailure("missing_openrouter_keys")
-        if self.quota_exhausted:
-            raise ProviderFailure("shared_quota_exhausted")
         payload = {"model": model, "messages": list(messages), "temperature": 0,
                    "max_tokens": max_tokens, "stream": False}
         if schema:
@@ -105,11 +107,22 @@ class OpenRouterClient:
         last_error = "provider_unavailable"
         # Serialize and pace requests across all keys, including retry attempts.
         with self.lock:
-            for attempt in range(self.max_attempts):
+            for attempt in range(max(self.max_attempts, len(self.keys))):
                 slots = [i for i in range(len(self.keys)) if i not in self.disabled]
                 if not slots:
-                    raise ProviderFailure("all_keys_unavailable")
-                slot = slots[self.cursor % len(slots)]
+                    code = ("all_keys_daily_quota_exhausted"
+                            if len(self.daily_quota_exhausted) == len(self.keys)
+                            else "all_keys_unavailable")
+                    raise ProviderFailure(code)
+                now = self.clock()
+                ready = [i for i in slots if self.cooldowns.get(i, 0) <= now]
+                if not ready:
+                    wait = max(0, min(self.cooldowns.get(i, 0) for i in slots) - now)
+                    self.sleep(wait)
+                    now = self.clock()
+                    ready = [i for i in slots if self.cooldowns.get(i, 0) <= now]
+                slot = ready[self.cursor % len(ready)]
+                self.cursor += 1
                 self.sleep(max(0, self.next_allowed - self.clock()))
                 self.next_allowed = self.clock() + self.interval
                 start = self.clock()
@@ -120,7 +133,7 @@ class OpenRouterClient:
                 except httpx.HTTPError:
                     last_error = "network_unavailable"
                     self._event(last_error, slot)
-                    self.next_allowed = max(self.next_allowed, self.clock() + min(30, 2 ** attempt))
+                    self.cooldowns[slot] = self.clock() + min(5, 2 ** attempt)
                     continue
                 if response.status_code == 200:
                     try:
@@ -141,23 +154,26 @@ class OpenRouterClient:
                 self._event(f"http_{status}", slot)
                 if status in (401, 403, 402):
                     self.disabled.add(slot)
-                    self.cursor += 1
                     last_error = f"key_unavailable_{status}"
                     continue
                 if status == 429 or status >= 500:
                     # Do not print the body: it may contain sensitive request metadata.
                     body = response.text.lower()
                     if status == 429 and any(x in body for x in ("daily", "per-day", "per day", "rpd")):
-                        self.quota_exhausted = True
-                        raise ProviderFailure("shared_quota_exhausted")
+                        self.disabled.add(slot)
+                        self.daily_quota_exhausted.add(slot)
+                        self._event("daily_quota_exhausted", slot)
+                        last_error = "daily_quota_exhausted"
+                        continue
                     delay = retry_after(response.headers, min(30, 2 ** (attempt + 1)) + random.random())
-                    self.next_allowed = max(self.next_allowed, self.clock() + delay)
-                    self.cursor += 1
+                    self.cooldowns[slot] = self.clock() + delay
                     last_error = f"rate_limited" if status == 429 else "provider_unavailable"
-                    if delay > 60:
-                        raise ProviderFailure("cooldown_required", True)
                     continue
                 raise ProviderFailure(f"provider_http_{status}")
+        if self.daily_quota_exhausted and len(self.daily_quota_exhausted) == len(self.keys):
+            raise ProviderFailure("all_keys_daily_quota_exhausted")
+        if last_error == "rate_limited" and any(t > self.clock() for t in self.cooldowns.values()):
+            raise ProviderFailure("cooldown_required", True)
         raise ProviderFailure(last_error, True)
 
     def structured(self, model, schema, instruction, payload):

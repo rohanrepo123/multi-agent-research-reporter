@@ -2,6 +2,62 @@
 
 Current dashboard and multi-provider evaluation setup: see [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Research achievements
+
+This repository now includes a repeatable, resumable comparison of retrieval
+strategies and four chat providers over the same eight synthetic, labeled claim
+verification cases. The evaluation runner keeps failed calls in the denominator,
+stores per-case records, fingerprints the code/data/configuration, and can resume
+without discarding completed rows. See [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md),
+[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md), and the saved JSON under
+[`evaluation/results/experiments`](evaluation/results/experiments/).
+
+### Findings so far
+
+| Comparison | Result | Interpretation |
+| --- | --- | --- |
+| Chat model baseline, TF-IDF, eight cases | Nemotron 3 Ultra 8/8 (1.000 accuracy, 1.000 macro-F1); GPT-4o mini 7/8 (0.875, 0.886); Nemotron 3.5 Lightning 6/8; Groq GPT-OSS 7/8 | Model ranking is descriptive only; failures count as wrong. The suite is small and authored. |
+| GPT-4o mini with retrieval variants | TF-IDF 7/8; OpenAI dense 6/8; parent-child 6/8; OpenAI hybrid 8/8 (1.000 macro-F1) | Hybrid improved verdict scores in this run, while citation precision fell from 0.938 to 0.792. Repeat before selecting a winner. |
+| Retrieval-only ranking | Every strategy reached recall@3 1.000; parent-child and OpenAI dense/hybrid reached MRR 0.938 and nDCG@3 0.954 | Recall was saturated on the ten-document fixture. Ranking metrics distinguish strategies more than recall here. |
+| BGE CUDA dense/hybrid, eight cases | Both reached recall@3 1.000, precision@3 0.375, MRR 0.875, and nDCG@3 0.908; mean query latency was 0.139 s dense and 0.020 s hybrid; p95 was 0.658 s and 0.026 s | GPU embeddings work on the RTX 4050. On this fixture BGE did not improve ranking quality over the lexical baseline. The eight-query p95 is exploratory. |
+| Edge cases | G10 exposed a TF-IDF misclassification; G11 stresses weighted cohort aggregation and is missed by dense and parent-child retrieval | Edge cases reveal behavior hidden by the simple cases, but eight examples cannot establish generalization. |
+
+The BGE measurements are from the local RTX 4050 run in
+[`stage5_bge_cuda_retrieval.json`](evaluation/results/experiments/stage5_bge_cuda_retrieval.json).
+The cross-encoder reranker remains unmeasured: its model cache is incomplete and
+this machine rejects Hugging Face's TLS certificate chain. No reranker score is
+inferred from installation or weight loading.
+
+### Evaluation metrics
+
+The benchmark reports all-case verdict accuracy (provider failures count as wrong),
+completed-only accuracy, macro-F1 and the three-class confusion matrix, completion
+rate, error counts, and a 95% Wilson interval for accuracy. Retrieval reports
+recall@k, precision@k, MRR, nDCG, and query latency. Generation reports mean,
+median, and p95 latency, time to first response event and visible content,
+output-token throughput, and token counts when the provider returns usage. It
+also reports combined retrieval-plus-generation latency, citation precision and
+recall, optional faithfulness/relevancy/contextual-recall judge scores, and deltas
+from the TF-IDF baseline. Undefined metrics remain null; p95 values from eight
+cases are exploratory tail estimates, not stable service-level guarantees.
+
+### GPU retrieval and API resilience
+
+`Setup-Evaluation.ps1 -Full` installs CUDA-enabled PyTorch on Windows before the
+optional sentence-transformers stack. Local BGE embedding and cross-encoder
+reranking choose CUDA automatically when available; `SENTENCE_TRANSFORMERS_DEVICE`
+can be set to `auto`, `cuda`, or `cpu`. The preflight reports GPU availability
+and refuses a full-feature setup when CUDA is requested but not visible. The
+evaluation summary records the selected device and cold index setup time.
+
+OpenRouter accepts the primary and backup key names, numbered keys such as
+`OPENROUTER_API_KEY_1`, `OPENROUTER_API_KEY_2`, and a comma-separated
+`OPENROUTER_API_KEYS` value. Requests rotate to another configured account after
+authentication, credit, quota, rate-limit, or network errors. Daily quota marks
+only that key unavailable for the running process; credentials are never written
+to result files or failure messages. Keep all keys in a local `.env` or secret
+environment variables, never in Git.
+
 ## Measured experiment findings (December 3, 2026)
 
 The initial comparison used the same eight frozen, synthetic cases and TF-IDF

@@ -15,6 +15,11 @@ if (-not (Test-Path -LiteralPath $python)) {
     if ($LASTEXITCODE -ne 0) { throw 'Could not create Python 3.13 environment on D:.' }
 }
 $requirements = if ($Full) { 'requirements-evaluation.txt' } elseif ($Quality) { 'requirements-quality.txt' } else { 'requirements-dashboard.txt' }
+if ($Full) {
+    Write-Host 'Installing CUDA-enabled PyTorch for Windows (CUDA 13.0 wheels)...'
+    & $python -m pip install --only-binary=:all: --retries 5 --timeout 60 torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130 --extra-index-url https://pypi.org/simple
+    if ($LASTEXITCODE -ne 0) { throw 'CUDA PyTorch installation failed. Check network access and rerun .\Setup-Evaluation.ps1 -Full.' }
+}
 & $python -m pip install --only-binary=:all: --retries 5 --timeout 60 -r $requirements
 if ($LASTEXITCODE -ne 0) { throw 'Installation interrupted. Rerun this command to reuse installed packages and the D: download cache.' }
 $checkArgs = @('check_environment.py')

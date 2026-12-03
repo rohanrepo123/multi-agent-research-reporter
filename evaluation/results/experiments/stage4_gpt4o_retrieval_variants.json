@@ -60,7 +60,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|parent_child|G06|0",
@@ -120,7 +123,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 2,
+      "citation_count": 2,
+      "citation_gold_count": 2
     },
     {
       "id": "gpt-4o-mini|parent_child|G07|0",
@@ -179,7 +185,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|parent_child|G09|0",
@@ -239,7 +248,10 @@
       },
       "correct": true,
       "citation_precision": 0.5,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 2,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|parent_child|G10|0",
@@ -298,7 +310,10 @@
       },
       "correct": false,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|parent_child|G11|0",
@@ -358,7 +373,10 @@
       },
       "correct": false,
       "citation_precision": 0.5,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 2,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|parent_child|G12|0",
@@ -417,7 +435,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|parent_child|G13|0",
@@ -478,7 +499,10 @@
       },
       "correct": true,
       "citation_precision": 0.3333333333333333,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 3,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_dense|G05|0",
@@ -537,7 +561,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_dense|G06|0",
@@ -597,7 +624,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 2,
+      "citation_count": 2,
+      "citation_gold_count": 2
     },
     {
       "id": "gpt-4o-mini|openai_dense|G07|0",
@@ -691,7 +721,10 @@
       },
       "correct": true,
       "citation_precision": 0.3333333333333333,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 3,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_dense|G10|0",
@@ -752,7 +785,10 @@
       },
       "correct": true,
       "citation_precision": 0.3333333333333333,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 3,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_dense|G11|0",
@@ -813,7 +849,10 @@
       },
       "correct": false,
       "citation_precision": 0.3333333333333333,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 3,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_dense|G12|0",
@@ -873,7 +912,10 @@
       },
       "correct": true,
       "citation_precision": 0.5,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 2,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_dense|G13|0",
@@ -934,7 +976,10 @@
       },
       "correct": true,
       "citation_precision": 0.3333333333333333,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 3,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G05|0",
@@ -993,7 +1038,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G06|0",
@@ -1053,7 +1101,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 2,
+      "citation_count": 2,
+      "citation_gold_count": 2
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G07|0",
@@ -1112,7 +1163,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G09|0",
@@ -1172,7 +1226,10 @@
       },
       "correct": true,
       "citation_precision": 0.5,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 2,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G10|0",
@@ -1233,7 +1290,10 @@
       },
       "correct": true,
       "citation_precision": 0.3333333333333333,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 3,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G11|0",
@@ -1293,7 +1353,10 @@
       },
       "correct": true,
       "citation_precision": 0.5,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 2,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G12|0",
@@ -1352,7 +1415,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "gpt-4o-mini|openai_hybrid|G13|0",
@@ -1411,13 +1477,17 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     }
   ],
   "summary": [
     {
       "model": "gpt-4o-mini",
       "architecture": "openai_dense",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 7,
       "success_rate": 0.875,
@@ -1444,6 +1514,9 @@
           "error": 0
         }
       },
+      "failures": {
+        "OpenAIConnectionError": 1
+      },
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1458,6 +1531,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.4093,
+        0.9285
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -1470,6 +1547,13 @@
       "output_tokens_per_second": 31.6336,
       "retrieval_latency_seconds": 0.597,
       "p95_latency_seconds": 4.160813220000454,
+      "p50_latency_seconds": 2.4017066000014893,
+      "p95_retrieval_latency_seconds": 1.3047320300010137,
+      "mean_end_to_end_latency_seconds": 3.4725,
+      "p95_end_to_end_latency_seconds": 4.564186550001613,
+      "mean_output_tokens": 86.5714,
+      "p95_output_tokens": 105.4,
+      "citation_precision_micro": 0.47058823529411764,
       "delta_from_tfidf": {
         "verdict_accuracy": null,
         "macro_f1": null,
@@ -1481,6 +1565,7 @@
     {
       "model": "gpt-4o-mini",
       "architecture": "openai_hybrid",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 8,
       "success_rate": 1.0,
@@ -1507,6 +1592,7 @@
           "error": 0
         }
       },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1521,6 +1607,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.6756,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -1533,6 +1623,13 @@
       "output_tokens_per_second": 29.943,
       "retrieval_latency_seconds": 0.3745,
       "p95_latency_seconds": 3.9302425199995916,
+      "p50_latency_seconds": 2.811124849999942,
+      "p95_retrieval_latency_seconds": 0.5610082550006155,
+      "mean_end_to_end_latency_seconds": 3.1983,
+      "p95_end_to_end_latency_seconds": 4.24152238000006,
+      "mean_output_tokens": 83.625,
+      "p95_output_tokens": 118.85,
+      "citation_precision_micro": 0.6923076923076923,
       "delta_from_tfidf": {
         "verdict_accuracy": null,
         "macro_f1": null,
@@ -1544,6 +1641,7 @@
     {
       "model": "gpt-4o-mini",
       "architecture": "parent_child",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 8,
       "success_rate": 1.0,
@@ -1570,6 +1668,7 @@
           "error": 0
         }
       },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1584,6 +1683,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.4093,
+        0.9285
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -1596,6 +1699,13 @@
       "output_tokens_per_second": 28.8057,
       "retrieval_latency_seconds": 0.002,
       "p95_latency_seconds": 4.192957674999888,
+      "p50_latency_seconds": 3.0520700999995825,
+      "p95_retrieval_latency_seconds": 0.002889370000684721,
+      "mean_end_to_end_latency_seconds": 3.1826,
+      "p95_end_to_end_latency_seconds": 4.194882710000274,
+      "mean_output_tokens": 93.25,
+      "p95_output_tokens": 154.6,
+      "citation_precision_micro": 0.6923076923076923,
       "delta_from_tfidf": {
         "verdict_accuracy": null,
         "macro_f1": null,
@@ -1822,5 +1932,9 @@
       "index_setup_seconds": 0.034571099999084254,
       "document_cache_hit": true
     }
+  },
+  "posthoc_aggregation": {
+    "method": "Recomputed summary from saved per-case rows; no provider/model calls rerun.",
+    "includes": "p50/p95 generation and retrieval latency, combined latency, token p95, Wilson 95% accuracy interval, and micro citation precision where case rows support it."
   }
 }

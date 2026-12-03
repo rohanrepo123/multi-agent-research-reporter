@@ -61,7 +61,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G06|0",
@@ -122,7 +125,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 2,
+      "citation_count": 2,
+      "citation_gold_count": 2
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G07|0",
@@ -182,7 +188,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G09|0",
@@ -242,7 +251,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G10|0",
@@ -302,7 +314,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G11|0",
@@ -362,7 +377,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G12|0",
@@ -422,7 +440,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|tfidf|G13|0",
@@ -482,7 +503,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G05|0",
@@ -542,7 +566,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G06|0",
@@ -603,7 +630,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 2,
+      "citation_count": 2,
+      "citation_gold_count": 2
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G07|0",
@@ -663,7 +693,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G09|0",
@@ -723,7 +756,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G10|0",
@@ -783,7 +819,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G11|0",
@@ -843,7 +882,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G12|0",
@@ -903,7 +945,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|hybrid_rrf|G13|0",
@@ -963,7 +1008,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G05|0",
@@ -1024,7 +1072,10 @@
       },
       "correct": true,
       "citation_precision": 0.5,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 2,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G06|0",
@@ -1085,7 +1136,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 2,
+      "citation_count": 2,
+      "citation_gold_count": 2
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G07|0",
@@ -1145,7 +1199,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G09|0",
@@ -1205,7 +1262,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G10|0",
@@ -1265,7 +1325,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G11|0",
@@ -1325,7 +1388,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G12|0",
@@ -1385,7 +1451,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|mmr|G13|0",
@@ -1445,7 +1514,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|parent_child|G05|0",
@@ -1505,7 +1577,10 @@
       },
       "correct": true,
       "citation_precision": 1.0,
-      "citation_recall": 1.0
+      "citation_recall": 1.0,
+      "citation_correct_count": 1,
+      "citation_count": 1,
+      "citation_gold_count": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free|parent_child|G06|0",
@@ -1743,6 +1818,7 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "hybrid_rrf",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 8,
       "success_rate": 1.0,
@@ -1769,6 +1845,7 @@
           "error": 0
         }
       },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1783,6 +1860,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.6756,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.875,
@@ -1795,6 +1876,13 @@
       "output_tokens_per_second": 31.7573,
       "retrieval_latency_seconds": 0.002,
       "p95_latency_seconds": 27.45742066500051,
+      "p50_latency_seconds": 12.873224850000042,
+      "p95_retrieval_latency_seconds": 0.0023596650011313614,
+      "mean_end_to_end_latency_seconds": 15.3896,
+      "p95_end_to_end_latency_seconds": 27.45927714499984,
+      "mean_output_tokens": 459.5,
+      "p95_output_tokens": 681.9,
+      "citation_precision_micro": 1.0,
       "delta_from_tfidf": {
         "verdict_accuracy": 0.0,
         "macro_f1": 0.0,
@@ -1806,6 +1894,7 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "mmr",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 8,
       "success_rate": 1.0,
@@ -1832,6 +1921,7 @@
           "error": 0
         }
       },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1846,6 +1936,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.6756,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9167,
@@ -1858,6 +1952,13 @@
       "output_tokens_per_second": 32.7137,
       "retrieval_latency_seconds": 0.0011,
       "p95_latency_seconds": 33.27854715499971,
+      "p50_latency_seconds": 15.020441249999749,
+      "p95_retrieval_latency_seconds": 0.0016839850006363122,
+      "mean_end_to_end_latency_seconds": 17.7409,
+      "p95_end_to_end_latency_seconds": 33.2794051800005,
+      "mean_output_tokens": 494.625,
+      "p95_output_tokens": 758.2499999999999,
+      "citation_precision_micro": 0.9,
       "delta_from_tfidf": {
         "verdict_accuracy": 0.0,
         "macro_f1": 0.0,
@@ -1869,6 +1970,7 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "parent_child",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 1,
       "success_rate": 0.125,
@@ -1895,6 +1997,9 @@
           "error": 3
         }
       },
+      "failures": {
+        "OpenAIRateLimitError": 7
+      },
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1909,6 +2014,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.0224,
+        0.4709
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -1921,6 +2030,13 @@
       "output_tokens_per_second": 39.8794,
       "retrieval_latency_seconds": 0.0018,
       "p95_latency_seconds": 10.406379000000015,
+      "p50_latency_seconds": 10.406379000000015,
+      "p95_retrieval_latency_seconds": 0.002700795000328071,
+      "mean_end_to_end_latency_seconds": 10.409,
+      "p95_end_to_end_latency_seconds": 10.408952100000533,
+      "mean_output_tokens": 415,
+      "p95_output_tokens": 415.0,
+      "citation_precision_micro": 1.0,
       "delta_from_tfidf": {
         "verdict_accuracy": -0.875,
         "macro_f1": -0.8333,
@@ -1932,6 +2048,7 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "tfidf",
+      "evaluation_mode": "generation",
       "cases": 8,
       "generated": 8,
       "success_rate": 1.0,
@@ -1958,6 +2075,7 @@
           "error": 0
         }
       },
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1972,6 +2090,10 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": [
+        0.6756,
+        1
+      ],
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9167,
@@ -1984,6 +2106,13 @@
       "output_tokens_per_second": 31.6504,
       "retrieval_latency_seconds": 0.0011,
       "p95_latency_seconds": 39.14935010000072,
+      "p50_latency_seconds": 14.219107599999916,
+      "p95_retrieval_latency_seconds": 0.0016611099999863652,
+      "mean_end_to_end_latency_seconds": 19.0517,
+      "p95_end_to_end_latency_seconds": 39.15041743500069,
+      "mean_output_tokens": 474.375,
+      "p95_output_tokens": 699.9,
+      "citation_precision_micro": 1.0,
       "delta_from_tfidf": {
         "verdict_accuracy": 0.0,
         "macro_f1": 0.0,
@@ -2206,5 +2335,9 @@
     "Web search is used for research; controlled evaluations freeze the corpus for fair comparisons."
   ],
   "updated_at": "2026-12-03T17:01:39.693291+00:00",
-  "index_setup": {}
+  "index_setup": {},
+  "posthoc_aggregation": {
+    "method": "Recomputed summary from saved per-case rows; no provider/model calls rerun.",
+    "includes": "p50/p95 generation and retrieval latency, combined latency, token p95, Wilson 95% accuracy interval, and micro citation precision where case rows support it."
+  }
 }

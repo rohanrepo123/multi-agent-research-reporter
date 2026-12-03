@@ -1,5 +1,42 @@
 # Experiment log
 
+## GPU setup and expanded metrics (December 3, 2026)
+
+The Windows full-evaluation installer now pins CUDA-enabled PyTorch 2.14.1 and
+torchvision 0.29.1 from the official CUDA 13.0 wheel index before installing
+sentence-transformers. It also includes PyPI as a secondary index so PyTorch's
+non-CUDA dependencies install. The full environment passed preflight on the
+NVIDIA RTX 4050 Laptop GPU (CUDA runtime 13.0).
+
+The eight-case local BGE dense/hybrid retrieval run completed on CUDA. Both
+strategies reached recall@3 1.000, precision@3 0.375, MRR 0.875, and nDCG@3
+0.9077. Dense averaged 0.1385 seconds per query (p95 0.6584 seconds); hybrid
+averaged 0.0198 seconds (p95 0.0257 seconds). The first dense run included
+model/index initialization; the saved rerun used a cached index, and query p95
+still includes first-query warmup. Both strategies matched rather than improved
+on the lexical ranking metrics in this small ten-document corpus.
+
+The cross-encoder reranker did not complete. Its model snapshot is partial, and
+the runtime failed to fetch missing Hugging Face metadata with
+`CERTIFICATE_VERIFY_FAILED` (self-signed certificate chain). TLS verification
+was kept enabled. This is an environment/network blocker; no reranker quality or
+latency result is claimed. BGE embedding GPU inference is verified.
+
+The provider benchmark now includes median and p95 generation latency, p95
+retrieval and combined latency, output-token mean/p95, Wilson 95% accuracy
+intervals, citation precision aggregated across examples, and categorized
+failures alongside the existing accuracy, macro-F1, confusion matrix, retrieval
+ranking, and optional judge metrics. Historical stage summaries were recomputed
+from their saved case rows; no provider calls were rerun. With only eight examples,
+p95 and interval estimates should be treated as exploratory. Retrieval-only
+summaries report retrieval success and ranking metrics without inventing verdict
+accuracy or F1.
+
+OpenRouter failover now rotates through the primary, backup, numbered, and
+comma-separated keys. Daily quota exhausts only the affected key. The direct
+client and dashboard's streaming gateway both continue with another account for
+provider/network failures, and record only the key slot, never the secret.
+
 The protocol is defined in `EXPERIMENT_PLAN.md`. All comparisons use the eight
 authored synthetic cases G05-G13 at k=3. Raw result files are under
 `evaluation/results/experiments/`; they contain per-case predictions, retrieval

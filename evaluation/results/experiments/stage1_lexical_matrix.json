@@ -1032,32 +1032,15 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "hybrid_rrf",
+      "evaluation_mode": "retrieval_only",
       "cases": 8,
       "generated": 0,
-      "success_rate": 0.0,
-      "verdict_accuracy": 0.0,
+      "success_rate": 1.0,
+      "verdict_accuracy": null,
       "completed_verdict_accuracy": null,
-      "macro_f1": 0.0,
-      "confusion_matrix": {
-        "supported": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 2
-        },
-        "contradicted": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        },
-        "insufficient": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        }
-      },
+      "macro_f1": null,
+      "confusion_matrix": null,
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1072,6 +1055,7 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": null,
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.875,
@@ -1084,9 +1068,16 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 0.0018,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 0.002255874999809748,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
-        "verdict_accuracy": 0.0,
-        "macro_f1": 0.0,
+        "verdict_accuracy": null,
+        "macro_f1": null,
         "retrieval_recall": 0.0,
         "ndcg": -0.02980000000000005,
         "latency_seconds": null
@@ -1095,32 +1086,15 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "mmr",
+      "evaluation_mode": "retrieval_only",
       "cases": 8,
       "generated": 0,
-      "success_rate": 0.0,
-      "verdict_accuracy": 0.0,
+      "success_rate": 1.0,
+      "verdict_accuracy": null,
       "completed_verdict_accuracy": null,
-      "macro_f1": 0.0,
-      "confusion_matrix": {
-        "supported": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 2
-        },
-        "contradicted": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        },
-        "insufficient": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        }
-      },
+      "macro_f1": null,
+      "confusion_matrix": null,
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1135,6 +1109,7 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": null,
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9167,
@@ -1147,9 +1122,16 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 0.0012,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 0.0014149000001452805,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
-        "verdict_accuracy": 0.0,
-        "macro_f1": 0.0,
+        "verdict_accuracy": null,
+        "macro_f1": null,
         "retrieval_recall": 0.0,
         "ndcg": 0.0,
         "latency_seconds": null
@@ -1158,32 +1140,15 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "parent_child",
+      "evaluation_mode": "retrieval_only",
       "cases": 8,
       "generated": 0,
-      "success_rate": 0.0,
-      "verdict_accuracy": 0.0,
+      "success_rate": 1.0,
+      "verdict_accuracy": null,
       "completed_verdict_accuracy": null,
-      "macro_f1": 0.0,
-      "confusion_matrix": {
-        "supported": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 2
-        },
-        "contradicted": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        },
-        "insufficient": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        }
-      },
+      "macro_f1": null,
+      "confusion_matrix": null,
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1198,6 +1163,7 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": null,
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -1210,9 +1176,16 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 0.0015,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 0.0022272150004027935,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
-        "verdict_accuracy": 0.0,
-        "macro_f1": 0.0,
+        "verdict_accuracy": null,
+        "macro_f1": null,
         "retrieval_recall": 0.0,
         "ndcg": 0.01639999999999997,
         "latency_seconds": null
@@ -1221,32 +1194,15 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "tfidf",
+      "evaluation_mode": "retrieval_only",
       "cases": 8,
       "generated": 0,
-      "success_rate": 0.0,
-      "verdict_accuracy": 0.0,
+      "success_rate": 1.0,
+      "verdict_accuracy": null,
       "completed_verdict_accuracy": null,
-      "macro_f1": 0.0,
-      "confusion_matrix": {
-        "supported": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 2
-        },
-        "contradicted": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        },
-        "insufficient": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        }
-      },
+      "macro_f1": null,
+      "confusion_matrix": null,
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -1261,6 +1217,7 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": null,
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9167,
@@ -1273,9 +1230,16 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 0.0012,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 0.0012531150005997914,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
-        "verdict_accuracy": 0.0,
-        "macro_f1": 0.0,
+        "verdict_accuracy": null,
+        "macro_f1": null,
         "retrieval_recall": 0.0,
         "ndcg": 0.0,
         "latency_seconds": null
@@ -1495,5 +1459,9 @@
     "Web search is used for research; controlled evaluations freeze the corpus for fair comparisons."
   ],
   "updated_at": "2026-12-03T16:53:59.778863+00:00",
-  "index_setup": {}
+  "index_setup": {},
+  "posthoc_aggregation": {
+    "method": "Recomputed summary from saved per-case rows; no provider/model calls rerun.",
+    "includes": "p50/p95 generation and retrieval latency, combined latency, token p95, Wilson 95% accuracy interval, and micro citation precision where case rows support it."
+  }
 }

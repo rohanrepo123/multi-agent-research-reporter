@@ -25,6 +25,7 @@ def summarize(rows):
     for model, architecture in sorted({(r['model'], r['architecture']) for r in rows}):
         group = [r for r in rows if r['model']==model and r['architecture']==architecture]
         done = [r for r in group if r.get('prediction')]
+        retrieval_mode = bool(group) and not done and any(r.get('status') in ('retrieval_only', 'retrieval_failed') for r in group)
         labels = ('supported', 'contradicted', 'insufficient')
         confusion = {actual: {predicted: 0 for predicted in (*labels, 'error')} for actual in labels}
         for row in group:
@@ -38,16 +39,46 @@ def summarize(rows):
             fp = sum(confusion[actual][label] for actual in labels if actual != label)
             fn = sum(confusion[label][predicted] for predicted in (*labels, 'error') if predicted != label)
             f1.append(2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0)
-        item = dict(model=model, architecture=architecture, cases=len(group), generated=len(done),
-            success_rate=len(done)/len(group),
-            verdict_accuracy=sum(bool(r.get('correct')) for r in group)/len(group),
-            completed_verdict_accuracy=average([float(r['correct']) for r in done]),
-            macro_f1=average(f1), confusion_matrix=confusion, metrics={})
+        failures = {}
+        for row in group:
+            if row.get('error'):
+                failures[row['error']] = failures.get(row['error'], 0) + 1
+        item = dict(model=model, architecture=architecture, evaluation_mode='retrieval_only' if retrieval_mode else 'generation',
+            cases=len(group), generated=len(done),
+            success_rate=(sum(r.get('status') == 'retrieval_only' for r in group)/len(group) if retrieval_mode
+                          else len(done)/len(group)),
+            verdict_accuracy=None if retrieval_mode else sum(bool(r.get('correct')) for r in group)/len(group),
+            completed_verdict_accuracy=None if retrieval_mode else average([float(r['correct']) for r in done]),
+            macro_f1=None if retrieval_mode else average(f1), confusion_matrix=None if retrieval_mode else confusion,
+            failures=failures, metrics={})
+        n = len(group)
+        if n and not retrieval_mode:
+            z = 1.96
+            p = item['verdict_accuracy']
+            denom = 1 + z*z/n
+            center = (p + z*z/(2*n))/denom
+            margin = z * ((p*(1-p)/n + z*z/(4*n*n)) ** 0.5) / denom
+            item['verdict_accuracy_wilson_95_ci'] = [round(max(0,center-margin),4),round(min(1,center+margin),4)]
+        else:
+            item['verdict_accuracy_wilson_95_ci'] = None
         for metric in ('retrieval_recall', 'retrieval_precision', 'mrr', 'ndcg', 'citation_precision', 'citation_recall',
                        'latency_seconds', 'tfr_seconds', 'ttft_seconds', 'output_tokens_per_second', 'retrieval_latency_seconds'):
             item[metric] = average([r[metric] for r in group if r.get(metric) is not None])
         latencies = [r['latency_seconds'] for r in done]
         item['p95_latency_seconds'] = float(np.percentile(latencies,95)) if latencies else None
+        item['p50_latency_seconds'] = float(np.percentile(latencies,50)) if latencies else None
+        retrieval_latencies = [r['retrieval_latency_seconds'] for r in group if r.get('retrieval_latency_seconds') is not None]
+        item['p95_retrieval_latency_seconds'] = float(np.percentile(retrieval_latencies,95)) if retrieval_latencies else None
+        end_to_end = [r['retrieval_latency_seconds'] + r['latency_seconds'] for r in done
+                      if r.get('retrieval_latency_seconds') is not None and r.get('latency_seconds') is not None]
+        item['mean_end_to_end_latency_seconds'] = average(end_to_end)
+        item['p95_end_to_end_latency_seconds'] = float(np.percentile(end_to_end,95)) if end_to_end else None
+        output_tokens = [r.get('usage',{}).get('output_tokens') for r in done
+                         if r.get('usage',{}).get('output_tokens') is not None]
+        item['mean_output_tokens'] = average(output_tokens)
+        item['p95_output_tokens'] = float(np.percentile(output_tokens,95)) if output_tokens else None
+        item['citation_precision_micro'] = (sum(r.get('citation_correct_count', 0) for r in done) /
+            sum(r.get('citation_count', 0) for r in done)) if sum(r.get('citation_count', 0) for r in done) else None
         for metric in ('faithfulness','answer_relevancy','contextual_recall'):
             values=[r.get('metrics',{}).get(metric,{}).get('score') for r in group]
             values=[v for v in values if v is not None]
@@ -151,7 +182,9 @@ def run(args):
                             row.update(gateway.last)
                             row.update(status="generated",prediction=prediction.model_dump(),correct=prediction.verdict==case['gold_verdict'],
                                 citation_precision=len(cited & gold)/len(cited) if cited else None,
-                                citation_recall=len(cited & gold)/len(gold) if gold else None)
+                                citation_recall=len(cited & gold)/len(gold) if gold else None,
+                                citation_correct_count=len(cited & gold), citation_count=len(cited),
+                                citation_gold_count=len(gold))
                             save()
                         if judge:
                             for name,factory in metric_factories(judge).items():

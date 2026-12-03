@@ -10,6 +10,20 @@ from evaluation.retrieval import ARCHITECTURES as LEXICAL_ARCHITECTURES, Retriev
 
 ARCHITECTURES = dict(LEXICAL_ARCHITECTURES)
 ARCHITECTURES["tfidf"] = {"name": "TF-IDF baseline", "family": "Lexical", "detail": "No embedding model"}
+
+def preferred_device():
+    requested = os.getenv("SENTENCE_TRANSFORMERS_DEVICE", "auto").strip().lower()
+    if requested not in {"auto", "cuda", "cpu"}:
+        raise ValueError("SENTENCE_TRANSFORMERS_DEVICE must be auto, cuda, or cpu")
+    if requested == "cpu":
+        return "cpu"
+    import torch
+    if torch.cuda.is_available():
+        return "cuda"
+    if requested == "cuda":
+        raise RuntimeError("CUDA was requested but torch.cuda.is_available() is false")
+    return "cpu"
+
 for backend in ("openai", "bge"):
     for variant in ("dense", "hybrid", "rerank"):
         ARCHITECTURES[backend + "_" + variant] = {"name": backend.upper() + " " + variant,
@@ -18,7 +32,10 @@ for backend in ("openai", "bge"):
 class BGEEmbeddings(Embeddings):
     def __init__(self):
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer("BAAI/bge-small-en-v1.5", device="cpu")
+        self.device = preferred_device()
+        offline = os.getenv("HF_HUB_OFFLINE", "0").strip() == "1"
+        self.model = SentenceTransformer("BAAI/bge-small-en-v1.5", device=self.device,
+                                         local_files_only=offline)
     def embed_documents(self, texts):
         return self.model.encode(texts, normalize_embeddings=True).tolist()
     def embed_query(self, text):
@@ -31,6 +48,7 @@ class DenseRetriever:
         self.lexical = Retriever(documents)
         self.backends = {}
         self.reranker = None
+        self.device = None
         self.setup = {}
 
     def initialize(self, backend):
@@ -44,6 +62,7 @@ class DenseRetriever:
             embeddings = OpenAIEmbeddings(model="text-embedding-3-small", max_retries=0)
         else:
             embeddings = BGEEmbeddings()
+            self.device = embeddings.device
         signature = hashlib.sha256(json.dumps([backend, "v1", self.documents], sort_keys=True).encode()).hexdigest()
         path = Path("evaluation/cache") / (signature + ".json")
         cached = path.exists()
@@ -56,6 +75,8 @@ class DenseRetriever:
         emit("embedding_index_ready", backend=backend, cached=cached, documents=len(self.documents))
         self.backends[backend] = (embeddings, matrix)
         self.setup[backend] = {"index_setup_seconds": time.perf_counter()-start, "document_cache_hit": cached}
+        if backend == "bge":
+            self.setup[backend]["device"] = embeddings.device
 
     def retrieve(self, query, architecture, k=3):
         if architecture in LEXICAL_ARCHITECTURES:
@@ -81,7 +102,9 @@ class DenseRetriever:
             emit("reranking_started", candidates=len(selected))
             if self.reranker is None:
                 from sentence_transformers import CrossEncoder
-                self.reranker = CrossEncoder("BAAI/bge-reranker-base", device="cpu")
+                offline = os.getenv("HF_HUB_OFFLINE", "0").strip() == "1"
+                self.reranker = CrossEncoder("BAAI/bge-reranker-base", device=preferred_device(),
+                                             local_files_only=offline)
             reranked = self.reranker.predict([(query, self.documents[i]["text"]) for i in selected])
             order = np.argsort(-np.asarray(reranked), kind="stable")[:k]
             return [{**self.documents[selected[j]], "score": float(reranked[j])} for j in order]

@@ -520,32 +520,15 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "openai_dense",
+      "evaluation_mode": "retrieval_only",
       "cases": 8,
       "generated": 0,
-      "success_rate": 0.0,
-      "verdict_accuracy": 0.0,
+      "success_rate": 1.0,
+      "verdict_accuracy": null,
       "completed_verdict_accuracy": null,
-      "macro_f1": 0.0,
-      "confusion_matrix": {
-        "supported": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 2
-        },
-        "contradicted": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        },
-        "insufficient": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        }
-      },
+      "macro_f1": null,
+      "confusion_matrix": null,
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -560,6 +543,7 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": null,
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -572,6 +556,13 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 14.0824,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 71.73895912000037,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
         "verdict_accuracy": null,
         "macro_f1": null,
@@ -583,32 +574,15 @@
     {
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "architecture": "openai_hybrid",
+      "evaluation_mode": "retrieval_only",
       "cases": 8,
       "generated": 0,
-      "success_rate": 0.0,
-      "verdict_accuracy": 0.0,
+      "success_rate": 1.0,
+      "verdict_accuracy": null,
       "completed_verdict_accuracy": null,
-      "macro_f1": 0.0,
-      "confusion_matrix": {
-        "supported": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 2
-        },
-        "contradicted": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        },
-        "insufficient": {
-          "supported": 0,
-          "contradicted": 0,
-          "insufficient": 0,
-          "error": 3
-        }
-      },
+      "macro_f1": null,
+      "confusion_matrix": null,
+      "failures": {},
       "metrics": {
         "faithfulness": {
           "score": null,
@@ -623,6 +597,7 @@
           "completed": 0
         }
       },
+      "verdict_accuracy_wilson_95_ci": null,
       "retrieval_recall": 1.0,
       "retrieval_precision": 0.375,
       "mrr": 0.9375,
@@ -635,6 +610,13 @@
       "output_tokens_per_second": null,
       "retrieval_latency_seconds": 0.3557,
       "p95_latency_seconds": null,
+      "p50_latency_seconds": null,
+      "p95_retrieval_latency_seconds": 0.5325358249992859,
+      "mean_end_to_end_latency_seconds": null,
+      "p95_end_to_end_latency_seconds": null,
+      "mean_output_tokens": null,
+      "p95_output_tokens": null,
+      "citation_precision_micro": null,
       "delta_from_tfidf": {
         "verdict_accuracy": null,
         "macro_f1": null,
@@ -860,5 +842,9 @@
       "index_setup_seconds": 109.53672929999993,
       "document_cache_hit": false
     }
+  },
+  "posthoc_aggregation": {
+    "method": "Recomputed summary from saved per-case rows; no provider/model calls rerun.",
+    "includes": "p50/p95 generation and retrieval latency, combined latency, token p95, Wilson 95% accuracy interval, and micro citation precision where case rows support it."
   }
 }

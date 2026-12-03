@@ -39,8 +39,19 @@ def check(options=None, full=False, quality=False, credentials=False):
                 issues.append({'detail':f'Missing API key for {model}. Add the provider key to .env.'})
         if any(a.startswith('openai_') for a in architectures) and not os.getenv('OPENAI_API_KEY','').strip():
             issues.append({'detail':'OpenAI embedding retrieval requires OPENAI_API_KEY in .env.'})
+    gpu = {'available': False, 'device': 'cpu'}
+    if local and not issues:
+        try:
+            import torch
+            gpu = {'available': torch.cuda.is_available(),
+                   'device': torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu',
+                   'torch_cuda': torch.version.cuda}
+            if full and not torch.cuda.is_available():
+                issues.append({'detail':'CUDA-enabled PyTorch is installed but no CUDA GPU is visible. Check NVIDIA driver and CUDA wheel compatibility.'})
+        except Exception as exc:
+            issues.append({'detail':f'GPU check failed ({type(exc).__name__}).'})
     return {'ok':not issues,'issues':issues,'python':sys.executable,'version':sys.version.split()[0],
-            'features':{'quality':quality or full,'local_embeddings':local}}
+            'features':{'quality':quality or full,'local_embeddings':local,'gpu':gpu}}
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()

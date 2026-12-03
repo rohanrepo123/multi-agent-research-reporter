@@ -25,20 +25,34 @@ def credential(model, settings=None):
     load_environment()
     return (configured_keys() or [""])[0] if name == "openrouter" else os.getenv(name.upper() + "_API_KEY", "")
 
+def credentials(model, settings=None):
+    if provider(model) != "openrouter":
+        return [credential(model, settings)] if credential(model, settings) else []
+    values = []
+    if settings:
+        for field in ("openrouter_api_key", "openrouter_api_key_backup", "openrouter_api_key_backup2"):
+            secret = getattr(settings, field, None)
+            if secret:
+                values.append(secret.get_secret_value())
+    load_environment()
+    values.extend(configured_keys())
+    return list(dict.fromkeys(value.strip() for value in values if value and value.strip()))
+
 class Gateway:
     def __init__(self, model, settings=None):
         self.model = model
-        key = credential(model, settings)
-        if not key:
+        keys = credentials(model, settings)
+        if not keys:
             raise ValueError("missing_" + provider(model) + "_key")
-        kwargs = dict(model=model, api_key=key, temperature=0, timeout=120, max_retries=0, max_tokens=3500)
+        kwargs = dict(model=model, temperature=0, timeout=120, max_retries=0, max_tokens=3500)
         if provider(model) == "groq":
             from langchain_groq import ChatGroq
-            self.client = ChatGroq(**kwargs)
+            self.clients = [ChatGroq(**kwargs, api_key=keys[0])]
         else:
             if provider(model) == "openrouter":
                 kwargs["base_url"] = "https://openrouter.ai/api/v1"
-            self.client = ChatOpenAI(**kwargs, stream_usage=True)
+            self.clients = [ChatOpenAI(**kwargs, api_key=key, stream_usage=True) for key in keys]
+        self.client = self.clients[0]
         self.measurements = []
         self.last = {}
 
@@ -51,29 +65,43 @@ class Gateway:
         start = time.perf_counter()
         first_event = first_content = None
         combined = None
+        errors = []
         try:
-            for chunk in self.client.stream(messages, max_tokens=max_tokens):
-                elapsed = time.perf_counter() - start
-                if first_event is None:
-                    first_event = elapsed
-                if isinstance(chunk.content, str) and chunk.content and first_content is None:
-                    first_content = elapsed
-                combined = chunk if combined is None else combined + chunk
+            for key_slot, client in enumerate(getattr(self, "clients", [self.client])):
+                try:
+                    first_event = first_content = None
+                    combined = None
+                    for chunk in client.stream(messages, max_tokens=max_tokens):
+                        elapsed = time.perf_counter() - start
+                        if first_event is None:
+                            first_event = elapsed
+                        if isinstance(chunk.content, str) and chunk.content and first_content is None:
+                            first_content = elapsed
+                        combined = chunk if combined is None else combined + chunk
+                    if combined is None or not isinstance(combined.content, str) or not combined.content.strip():
+                        raise ValueError("empty_model_output")
+                    break
+                except Exception as exc:
+                    errors.append(exc)
+                    clients = getattr(self, "clients", [self.client])
+                    if provider(model) != "openrouter" or key_slot == len(clients) - 1:
+                        raise
+            self.client = client
             duration = time.perf_counter() - start
-            if combined is None or not isinstance(combined.content, str) or not combined.content.strip():
-                raise ValueError("empty_model_output")
             if combined.response_metadata.get("finish_reason") == "length":
                 raise ValueError("output_truncated")
             usage = combined.usage_metadata or {}
             self.last = {"latency_seconds": duration, "tfr_seconds": first_event,
                 "ttft_seconds": first_content, "usage": usage,
                 "output_tokens_per_second": usage.get("output_tokens", 0) / duration if usage.get("output_tokens") else None,
-                "status": "complete"}
+                "status": "complete", "key_slot": key_slot + 1}
             self.measurements.append(self.last.copy())
             return {"text": combined.content, **self.last}
         except Exception:
             self.last = {"latency_seconds": time.perf_counter() - start, "status": "failed"}
             self.measurements.append(self.last.copy())
+            if errors:
+                raise errors[-1]
             raise
 
     def ask(self, schema, instruction, payload):
