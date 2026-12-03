@@ -152,9 +152,12 @@ blocked socket-pair creation, while the authorized offline run completed. The CI
 Ruff and pytest-cov, and reports coverage on Python 3.11 and 3.13. The first
 push exposed 79 existing Ruff findings in legacy evaluation and test files. CI
 lint is now scoped to the application and retrieval files changed in this
-increment; the Python matrix is still pending the follow-up push.
-The first 3.11 test attempt then exposed a missing `scikit-learn` development
-dependency in benchmark imports; it has been added to the dev requirements. The
-next 3.13 attempt also found missing FastAPI test dependencies and a preflight
-test hardcoded to Windows' venv path; development requirements and the platform-
-specific test path were corrected before another CI run.
+increment. The initial CI attempts exposed missing `scikit-learn` and FastAPI
+development dependencies plus a preflight test hardcoded to Windows' venv path.
+The requirements and platform-specific test path were corrected before the
+final green run.
+
+GitHub Actions run 9 passed on Python 3.11 and 3.13. Both jobs passed scoped
+Ruff, all **78 tests**, and the contract command (case pass rate **1.000**).
+Coverage was **66%** across the project. Repository-wide Ruff still reports 79
+older findings in legacy modules that are outside the scoped lint command.

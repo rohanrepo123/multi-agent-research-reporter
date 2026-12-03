@@ -28,6 +28,14 @@ The cross-encoder reranker remains unmeasured: its model cache is incomplete and
 this machine rejects Hugging Face's TLS certificate chain. No reranker score is
 inferred from installation or weight loading.
 
+### Verification
+
+The latest GitHub Actions matrix passed on Python 3.11 and 3.13: scoped Ruff,
+78 tests on each version, and evaluation contracts (1.000 pass rate). Project
+test coverage was 66%. The lint check covers the application and retrieval
+modules updated for this increment; legacy evaluation files still contain
+pre-existing lint findings.
+
 ### Evaluation metrics
 
 The benchmark reports all-case verdict accuracy (provider failures count as wrong),
