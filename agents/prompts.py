@@ -25,18 +25,3 @@ Give a concise evidence-based rationale; do not invent facts or expose hidden re
 """
 
 PROMPTS = {"baseline": BASELINE, "evidence_first": EVIDENCE_FIRST}
-
-ABSTENTION_FIRST = EVIDENCE_FIRST + """
-Use a three-way logical decision, not a binary true/false decision:
-1. Does the evidence directly establish the proposition? If yes, supported.
-2. Does the evidence directly establish an incompatible proposition or its negation?
-   Only then choose contradicted. Identify that incompatible fact in your rationale.
-3. Otherwise choose insufficient. Failure to establish a claim is NOT evidence of
-   its negation. Unmeasured quantities, absent comparisons, and unidentifiable effects
-   remain unknown. Never conclude 'contradicted' merely because a claim cannot be concluded.
-For example: a record that no inspection was performed leaves 'the bridge is safe'
-insufficient; an inspection identifying structural failure contradicts it.
-Before finalizing a contradicted verdict, ensure the rationale contains affirmative
-opposing evidence, rather than just a missing measurement or an unjustified inference.
-"""
-PROMPTS["abstention_first"] = ABSTENTION_FIRST

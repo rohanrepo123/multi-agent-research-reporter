@@ -31,8 +31,6 @@ class StructuredModel:
         self.client = ChatOpenAI(
             model=settings.openai_model, api_key=settings.openai_api_key,
             temperature=settings.temperature, timeout=settings.request_timeout, max_retries=0,
-            # Avoid optional Brotli decoder incompatibilities in some Python distributions.
-            default_headers={"Accept-Encoding": "gzip, deflate"},
         )
 
     @retry(

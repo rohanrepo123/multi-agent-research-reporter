@@ -1,23 +1,4 @@
-# Current validation — 1 December 2026
-
-See README and `evaluation/results/configuration_comparison/` for current measured results.
-
-- 48 automated tests and 10/10 golden contract scenarios passed on Anaconda Python 3.13.
-- Live baseline: 70% accuracy and 0.576 macro-F1 on ten synthetic examples.
-- Eight configurations evaluated on six development cases; baseline and selected
-  configuration tied at 75% on four reserved comparison cases.
-- Revised abstention prompt reached 100% on the reused ten cases. This exploratory
-  result does not establish independent generalization.
-- Firecrawl-backed full pipeline completed with four sources, six checked claims,
-  and successful Markdown and PDF exports.
-- Transport fixes include SOCKS support and compatible compression settings.
-- Fresh-environment installation and remote CI execution are not verified by these results.
-- D: remains read-only to this session; latest changes are in the GitHub publishing snapshot.
-  Private .env and .env.txt files were excluded.
-
-The notes below are historical and are superseded by the current results above.
-
-# Historical validation and delivery notes
+# Validation and delivery notes
 
 The D: checkout was readable but this session's filesystem policy denied writes.
 Implementation was staged separately; the original checkout was not modified.

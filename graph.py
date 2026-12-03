@@ -11,16 +11,14 @@ from agents.writer import write
 from llm import StructuredModel
 from state import ResearchState
 from tools.scrape import WebScraper
-from tools.search import DuckDuckGoSearch, FirecrawlSearch
+from tools.search import DuckDuckGoSearch
 
 
 def build_graph(settings, *, model=None, search=None, scraper=None, checkpointer=None):
-    model = model if model is not None else StructuredModel(settings)
-    if search is None:
-        use_firecrawl = settings.search_provider == "firecrawl" or (
-            settings.search_provider == "auto" and settings.firecrawl_api_key
-        )
-        search = FirecrawlSearch(settings.firecrawl_api_key.get_secret_value(), settings.request_timeout) if use_firecrawl else DuckDuckGoSearch()
+    from providers import Gateway, selected_model
+    from tools.search import make_search
+    model = model if model is not None else Gateway(selected_model(settings), settings)
+    search = search if search is not None else make_search(settings)
     scraper = scraper if scraper is not None else WebScraper(
         settings.request_timeout, settings.source_char_limit,
         settings.firecrawl_api_key.get_secret_value() if settings.firecrawl_api_key else None,

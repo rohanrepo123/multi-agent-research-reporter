@@ -10,7 +10,6 @@ from models import Analysis, FactChecks, Report, Source
 from reporting import render_report
 from state import initial_state
 from evaluation.metrics import semantic_metrics
-from agents.prompts import PROMPTS
 
 HERE = Path(__file__).resolve().parent
 
@@ -132,12 +131,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["contracts", "live"], default="contracts")
     parser.add_argument("--output", type=Path, default=HERE / "results")
-    parser.add_argument("--prompt", choices=list(PROMPTS), default="baseline")
-    parser.add_argument("--temperature", type=float, default=0)
-    parser.add_argument("--evidence-chars", type=int, default=8000)
     args = parser.parse_args(argv)
-    if not 0 <= args.temperature <= 2 or args.evidence_chars < 1:
-        parser.error("Temperature must be between 0 and 2, and evidence-chars must be positive.")
     args.output.mkdir(parents=True, exist_ok=True)
     if args.mode == "contracts":
         gold = json.loads((HERE / "golden_contracts.json").read_text())
@@ -152,9 +146,7 @@ def main(argv=None):
     else:
         gold = json.loads((HERE / "golden_research.json").read_text())
         try:
-            from config import Settings
-            rows = run_live(gold, settings=Settings(temperature=args.temperature),
-                            prompt=args.prompt, evidence_chars=args.evidence_chars)
+            rows = run_live(gold)
         except Exception as exc:
             status = {"status": "blocked", "model_quality_measured": False,
                       "reason": "Check provider configuration and installed dependencies.",
@@ -163,7 +155,6 @@ def main(argv=None):
             print(json.dumps(status, indent=2))
             return 2
         result = {"mode": "live_model_frozen_synthetic_evidence", "model_quality_measured": True,
-                  "config": {"prompt": args.prompt, "temperature": args.temperature, "evidence_chars": args.evidence_chars},
                   "metrics": semantic_metrics(gold, rows), "predictions": rows}
     path = args.output / f"{args.mode}.json"
     path.write_text(json.dumps(result, indent=2), encoding="utf-8")

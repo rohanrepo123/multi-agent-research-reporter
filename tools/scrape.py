@@ -32,9 +32,7 @@ class WebScraper:
            retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError)), reraise=True)
     def scrape(self, url: str) -> str:
         url = public_url(url)
-        # Respect the host's proxy and certificate configuration.
-        with httpx.Client(timeout=self.timeout, follow_redirects=False,
-                          headers={"Accept-Encoding": "gzip, deflate"}) as client:
+        with httpx.Client(timeout=self.timeout, follow_redirects=False, trust_env=False) as client:
             if self.firecrawl_key:
                 response = client.post("https://api.firecrawl.dev/v2/scrape", json={
                     "url": url, "formats": ["markdown"], "onlyMainContent": True,

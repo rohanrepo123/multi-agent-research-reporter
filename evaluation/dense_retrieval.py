@@ -1,0 +1,87 @@
+"""Matched dense and lexical ablations; lazy local models and persistent embedding cache."""
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+import numpy as np
+from langchain_core.embeddings import Embeddings
+from evaluation.retrieval import Retriever
+
+ARCHITECTURES = {"tfidf": {"name": "TF-IDF baseline", "family": "Lexical", "detail": "No embedding model"}}
+for backend in ("openai", "bge"):
+    for variant in ("dense", "hybrid", "rerank"):
+        ARCHITECTURES[backend + "_" + variant] = {"name": backend.upper() + " " + variant,
+            "family": "Dense retrieval", "detail": {"dense": "Cosine similarity", "hybrid": "Dense + TF-IDF RRF", "rerank": "Hybrid + local cross encoder"}[variant]}
+
+class BGEEmbeddings(Embeddings):
+    def __init__(self):
+        from sentence_transformers import SentenceTransformer
+        self.model = SentenceTransformer("BAAI/bge-small-en-v1.5", device="cpu")
+    def embed_documents(self, texts):
+        return self.model.encode(texts, normalize_embeddings=True).tolist()
+    def embed_query(self, text):
+        return self.model.encode("Represent this sentence for searching relevant passages: " + text,
+                                 normalize_embeddings=True).tolist()
+
+class DenseRetriever:
+    def __init__(self, documents):
+        self.documents = documents
+        self.lexical = Retriever(documents)
+        self.backends = {}
+        self.reranker = None
+        self.setup = {}
+
+    def initialize(self, backend):
+        if backend in self.backends:
+            return
+        from evaluation.provider_benchmark import emit
+        emit("embedding_initializing", backend=backend)
+        start = time.perf_counter()
+        if backend == "openai":
+            from langchain_openai import OpenAIEmbeddings
+            embeddings = OpenAIEmbeddings(model="text-embedding-3-small", max_retries=0)
+        else:
+            embeddings = BGEEmbeddings()
+        signature = hashlib.sha256(json.dumps([backend, "v1", self.documents], sort_keys=True).encode()).hexdigest()
+        path = Path("evaluation/cache") / (signature + ".json")
+        cached = path.exists()
+        vectors = json.loads(path.read_text()) if cached else embeddings.embed_documents([d["text"] for d in self.documents])
+        if not cached:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(vectors))
+        matrix = np.array(vectors, dtype=float)
+        matrix /= np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12)
+        emit("embedding_index_ready", backend=backend, cached=cached, documents=len(self.documents))
+        self.backends[backend] = (embeddings, matrix)
+        self.setup[backend] = {"index_setup_seconds": time.perf_counter()-start, "document_cache_hit": cached}
+
+    def retrieve(self, query, architecture, k=3):
+        if architecture == "tfidf":
+            return self.lexical.retrieve(query, k=k)
+        backend, variant = architecture.split("_")
+        self.initialize(backend)
+        embeddings, matrix = self.backends[backend]
+        from evaluation.provider_benchmark import emit
+        emit("query_embedding", backend=backend)
+        vector = np.array(embeddings.embed_query(query))
+        vector /= max(np.linalg.norm(vector), 1e-12)
+        scores = matrix @ vector
+        if variant != "dense":
+            dense_order = np.argsort(-scores, kind="stable")
+            lexical = self.lexical.retrieve(query, k=len(self.documents))
+            lookup = {doc["id"]: i for i, doc in enumerate(self.documents)}
+            scores = np.zeros(len(self.documents))
+            for order in (dense_order, [lookup[d["id"]] for d in lexical]):
+                for rank, idx in enumerate(order, 1):
+                    scores[idx] += 1/(60+rank)
+        selected = np.argsort(-scores, kind="stable")[:max(k, 10) if variant == "rerank" else k]
+        if variant == "rerank":
+            emit("reranking_started", candidates=len(selected))
+            if self.reranker is None:
+                from sentence_transformers import CrossEncoder
+                self.reranker = CrossEncoder("BAAI/bge-reranker-base", device="cpu")
+            reranked = self.reranker.predict([(query, self.documents[i]["text"]) for i in selected])
+            order = np.argsort(-np.asarray(reranked), kind="stable")[:k]
+            return [{**self.documents[selected[j]], "score": float(reranked[j])} for j in order]
+        return [{**self.documents[i], "score": float(scores[i])} for i in selected[:k]]

@@ -6,3 +6,13 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 reports/
+
+.deps/
+.runtime/
+.bootstrap/
+
+.install-temp/
+.model-cache/
+evaluation/ui_runs/
+
+.pip-cache/
