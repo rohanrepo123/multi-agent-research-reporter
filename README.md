@@ -31,7 +31,7 @@ inferred from installation or weight loading.
 ### Verification
 
 The latest GitHub Actions matrix passed on Python 3.11 and 3.13: scoped Ruff,
-83 tests on each version, and evaluation contracts (1.000 pass rate). Project
+85 tests on each version, and evaluation contracts (1.000 pass rate). Project
 test coverage was 67%. The lint check covers the application and retrieval
 modules updated for this increment; legacy evaluation files still contain
 pre-existing lint findings.

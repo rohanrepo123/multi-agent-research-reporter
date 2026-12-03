@@ -152,10 +152,15 @@ run becomes resumable between graph steps; a provider request already in flight
 finishes before cancellation takes effect. Search/page caches and checkpoints
 remain local to the dashboard process and data directory.
 
-The local Python 3.13 environment passed **82 tests** with one SQLite integration
+Scraping also preserves a page title and, when present, metadata-reported
+publisher, author, and publication date from HTML meta tags, `time` elements,
+JSON-LD, or Firecrawl metadata. Markdown reports and source cards label these as
+page-reported metadata; no publisher reliability score is inferred.
+
+The local Python 3.13 environment passed **84 tests** with one SQLite integration
 test skipped because that environment did not yet have the new saver package.
-GitHub Actions run 11 installed it and passed the real checkpoint integration
-test. Both Python 3.11 and 3.13 jobs passed scoped Ruff, all **83 tests**, and the
+GitHub Actions run 13 installed it and passed the real checkpoint integration
+test. Both Python 3.11 and 3.13 jobs passed scoped Ruff, all **85 tests**, and the
 evaluation contracts (case pass rate **1.000**). Project coverage was **67%**.
 Repository-wide Ruff still reports 79 older findings in legacy modules outside
 the scoped lint command. Earlier CI attempts found and fixed missing `scikit-learn`
