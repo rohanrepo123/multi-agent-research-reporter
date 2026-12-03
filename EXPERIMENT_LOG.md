@@ -1,5 +1,34 @@
 # Experiment log
 
+## Reusing the local BGE cache on CUDA (December 4, 2026)
+
+The existing Hugging Face cache already contains complete snapshots of both
+`BAAI/bge-small-en-v1.5` and `BAAI/bge-reranker-base`. Direct loading confirmed
+the embedding model produces finite 384-dimensional vectors on the RTX 4050.
+The benchmark had failed earlier because its offline model lookup used the
+repository name instead of resolving the cache's `refs/main` snapshot. The
+retriever now resolves complete cached snapshots from `HF_HOME`; optional
+`BGE_MODEL_PATH` and `BGE_RERANKER_PATH` variables can select explicit local
+snapshots. No model was copied or downloaded.
+
+An eight-case, retrieval-only run completed for BGE dense, hybrid, and rerank
+on CUDA (24/24 rows, no retrieval errors). Dense and hybrid each scored
+recall@3 1.000, precision@3 0.375, MRR 0.875, and nDCG@3 0.9077. Their mean
+retrieval times were 0.1348 s and 0.0111 s; p95 was 0.6430 s and 0.0148 s.
+Reranking scored recall@3 0.125, precision@3 0.0833, MRR 0.0625, and nDCG@3
+0.0867; mean retrieval was 0.2937 s and p95 1.3377 s. The reranker therefore
+ran successfully but degraded retrieval badly on this fixture. Its predictions
+also saturated near 1.0 after sigmoid activation; inspect calibration and model
+compatibility before using this reranker. These metrics include cold-start and
+first-query overhead and are exploratory on eight examples.
+
+The focused cache-resolution tests passed (2/2). A project test run excluding
+the dashboard HTTP test module passed (76/76). The full run hung at
+`tests/test_dashboard.py::test_api_has_no_evaluation_write` inside the API
+TestClient in this Windows Python 3.13 environment; it was stopped, so this
+local run does not establish a full-suite pass. Pytest also emitted the existing
+`pytest-asyncio` default-loop-scope deprecation warning.
+
 ## GPU setup and expanded metrics (December 3, 2026)
 
 The Windows full-evaluation installer now pins CUDA-enabled PyTorch 2.14.1 and

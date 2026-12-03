@@ -29,12 +29,37 @@ for backend in ("openai", "bge"):
         ARCHITECTURES[backend + "_" + variant] = {"name": backend.upper() + " " + variant,
             "family": "Dense retrieval", "detail": {"dense": "Cosine similarity", "hybrid": "Dense + TF-IDF RRF", "rerank": "Hybrid + local cross encoder"}[variant]}
 
+def resolve_local_model(repo_id, env_var, required_files):
+    """Prefer an explicit local snapshot, then resolve a snapshot from HF_HOME."""
+    required_files = (required_files,) if isinstance(required_files, str) else tuple(required_files)
+
+    def complete(path):
+        return path.is_dir() and all((path / name).is_file() for name in required_files)
+
+    configured = os.getenv(env_var, "").strip()
+    if configured:
+        path = Path(configured).expanduser()
+        if not complete(path):
+            raise FileNotFoundError(f"{env_var} does not point to a complete model snapshot: {path}")
+        return str(path)
+
+    cache_home = Path(os.getenv("HF_HOME", Path.home() / ".cache" / "huggingface"))
+    repo_cache = cache_home / "hub" / ("models--" + repo_id.replace("/", "--"))
+    ref = repo_cache / "refs" / "main"
+    if ref.is_file():
+        snapshot = repo_cache / "snapshots" / ref.read_text(encoding="utf-8").strip()
+        if complete(snapshot):
+            return str(snapshot)
+    return repo_id
+
 class BGEEmbeddings(Embeddings):
     def __init__(self):
         from sentence_transformers import SentenceTransformer
         self.device = preferred_device()
         offline = os.getenv("HF_HUB_OFFLINE", "0").strip() == "1"
-        self.model = SentenceTransformer("BAAI/bge-small-en-v1.5", device=self.device,
+        model_path = resolve_local_model("BAAI/bge-small-en-v1.5", "BGE_MODEL_PATH",
+                                         ("modules.json", "model.safetensors"))
+        self.model = SentenceTransformer(model_path, device=self.device,
                                          local_files_only=offline)
     def embed_documents(self, texts):
         return self.model.encode(texts, normalize_embeddings=True).tolist()
@@ -103,7 +128,9 @@ class DenseRetriever:
             if self.reranker is None:
                 from sentence_transformers import CrossEncoder
                 offline = os.getenv("HF_HUB_OFFLINE", "0").strip() == "1"
-                self.reranker = CrossEncoder("BAAI/bge-reranker-base", device=preferred_device(),
+                model_path = resolve_local_model("BAAI/bge-reranker-base", "BGE_RERANKER_PATH",
+                                                 ("config.json", "model.safetensors", "tokenizer.json"))
+                self.reranker = CrossEncoder(model_path, device=preferred_device(),
                                              local_files_only=offline)
             reranked = self.reranker.predict([(query, self.documents[i]["text"]) for i in selected])
             order = np.argsort(-np.asarray(reranked), kind="stable")[:k]

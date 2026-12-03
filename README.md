@@ -24,9 +24,11 @@ without discarding completed rows. See [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md),
 
 The BGE measurements are from the local RTX 4050 run in
 [`stage5_bge_cuda_retrieval.json`](evaluation/results/experiments/stage5_bge_cuda_retrieval.json).
-The cross-encoder reranker remains unmeasured: its model cache is incomplete and
-this machine rejects Hugging Face's TLS certificate chain. No reranker score is
-inferred from installation or weight loading.
+An additional offline run using the existing complete BGE embedding and reranker
+caches is recorded in [`bge_cuda_validation.json`](evaluation/results/bge_cuda_validation.json).
+Dense and hybrid retrieval reproduced their earlier ranking metrics. The
+reranker executed, but ranked this fixture poorly (recall@3 0.125, MRR 0.0625,
+nDCG@3 0.0867), so it should not be treated as an improvement.
 
 ### Verification
 
@@ -80,6 +82,19 @@ Transient search timeouts and server/rate-limit responses retry up to three
 times; authentication and other permanent errors remain visible.
 
 ## Measured experiment findings (December 3, 2026)
+
+### Follow-up CUDA cache validation (December 4, 2026)
+
+The cached `BAAI/bge-small-en-v1.5` and `BAAI/bge-reranker-base` snapshots both
+load locally on the RTX 4050. The offline resolver now follows Hugging Face's
+`refs/main` entry under `HF_HOME`, avoiding network access when a complete
+snapshot is already present. Dense and hybrid retrieval each reached 1.000
+recall@3, 0.375 precision@3, 0.875 MRR, and 0.9077 nDCG@3 across the eight
+cases. The reranker reduced these to 0.125 recall@3, 0.0833 precision@3, 0.0625
+MRR, and 0.0867 nDCG@3. It runs, but this result is a regression and needs
+follow-up before reranking can be recommended. The small sample and cold-start
+effects make latency percentiles exploratory. Run details are in
+[`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
 The initial comparison used the same eight frozen, synthetic cases and TF-IDF
 contexts across all four configured chat models. Failures count as incorrect in
