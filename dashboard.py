@@ -30,6 +30,8 @@ app.mount("/assets", StaticFiles(directory=ROOT / "web"), name="assets")
 executor = ThreadPoolExecutor(max_workers=1)
 active_lock = threading.Lock()
 active_id = None
+active_cancel_event = None
+CHECKPOINT_DB = RUNS / "checkpoints.sqlite"
 
 
 def timestamp():
@@ -82,7 +84,7 @@ def run_path(run_id):
 
 def read_run(run_id):
     run = json.loads(run_path(run_id).read_text(encoding="utf-8"))
-    if run["status"] in ("queued", "running") and run_id != active_id:
+    if run["status"] in ("queued", "running", "cancelling") and run_id != active_id:
         run.update(status="interrupted", error="The server restarted before this run finished.")
     return run
 
@@ -114,8 +116,8 @@ class RunRequest(BaseModel):
     output_format: Literal["markdown", "pdf", "both"] = "both"
 
 
-def perform_research(run_id, request):
-    global active_id
+def perform_research(run_id, request, *, resume=False):
+    global active_id, active_cancel_event
     path = RUNS / (run_id + ".json")
     row = json.loads(path.read_text(encoding="utf-8"))
     client = None
@@ -127,6 +129,8 @@ def perform_research(run_id, request):
         from state import initial_state
         from tools.scrape import WebScraper
         load_environment()
+        os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
+        from langgraph.checkpoint.sqlite import SqliteSaver
         settings = Settings(llm_provider=provider(request.model),
                             **{provider(request.model) + "_model": request.model},
                             max_sources=request.max_sources, search_provider=request.search_provider,
@@ -137,13 +141,30 @@ def perform_research(run_id, request):
                              settings.firecrawl_api_key.get_secret_value() if settings.firecrawl_api_key else None,
                              settings.scrape_cache_ttl_seconds)
         gateway = Gateway(request.model, settings)
-        graph = build_graph(settings, model=gateway, search=search, scraper=scraper)
+        checkpoint_context = SqliteSaver.from_conn_string(str(CHECKPOINT_DB))
+        checkpointer = checkpoint_context.__enter__()
+        graph = build_graph(settings, model=gateway, search=search, scraper=scraper,
+                            checkpointer=checkpointer)
         row.update(status="running", started_at=timestamp())
+        if resume:
+            row["resumed_at"] = timestamp()
         atomic_json(path, row)
-        state = initial_state(request.topic)
+        thread_config = {"configurable": {"thread_id": run_id}}
+        if resume:
+            snapshot = graph.get_state(thread_config)
+            state = dict(snapshot.values)
+            row["source_count"] = len(state.get("sources", {}))
+            row["sources"] = [source.model_dump() for source in state.get("sources", {}).values()]
+            row["warnings"] = state.get("warnings", [])
+            row["report"] = state.get("final_report", "")
+            stream_input = None
+        else:
+            state = initial_state(request.topic)
+            stream_input = state
         import time
         started = time.perf_counter()
-        for update in graph.stream(state, config={"recursion_limit": 40}, stream_mode="updates"):
+        stream_config = {**thread_config, "recursion_limit": 40}
+        for update in graph.stream(stream_input, config=stream_config, stream_mode="updates"):
             for stage, values in update.items():
                 state.update(values)
                 elapsed = time.perf_counter() - started
@@ -156,9 +177,24 @@ def perform_research(run_id, request):
                 if state.get("final_report"):
                     row["report"] = state["final_report"]
                 atomic_json(path, row)
-        if not row.get("report"):
+            if active_cancel_event and active_cancel_event.is_set():
+                row.update(status="cancelled", cancelled_at=timestamp())
+                row["events"].append({"stage": "cancelled", "at": timestamp(),
+                                      "elapsed_seconds": round(time.perf_counter() - started, 3)})
+                break
+        if row.get("status") == "cancelled":
+            pass
+        elif not row.get("report") and not resume:
             raise RuntimeError("no_report_generated")
-        row.update(status="complete", completed_at=timestamp(), elapsed_seconds=round(time.perf_counter() - started, 3))
+        elif not row.get("report") and resume:
+            snapshot = graph.get_state(thread_config)
+            if snapshot.next:
+                row.update(status="interrupted", error="The resumed checkpoint did not finish the report.")
+            else:
+                raise RuntimeError("no_report_generated")
+        else:
+            row.update(status="complete", completed_at=timestamp(),
+                       elapsed_seconds=round(time.perf_counter() - started, 3))
     except Exception as exc:
         from openrouter_client import ProviderFailure
         code = (exc.code if isinstance(exc, ProviderFailure) else
@@ -182,12 +218,17 @@ def perform_research(run_id, request):
                 pass
         atomic_json(path, row)
         with active_lock:
+            if active_cancel_event:
+                active_cancel_event.clear()
             active_id = None
+            active_cancel_event = None
+        if "checkpoint_context" in locals():
+            checkpoint_context.__exit__(None, None, None)
 
 
 @app.post("/api/runs", status_code=202)
 def start_run(request: RunRequest):
-    global active_id
+    global active_id, active_cancel_event
     if request.model not in MODELS:
         raise HTTPException(422, "Select one of the configured models.")
     if not request.topic.strip():
@@ -204,6 +245,7 @@ def start_run(request: RunRequest):
         if active_id:
             raise HTTPException(409, "A research run is already active.")
         active_id = str(uuid.uuid4())
+        active_cancel_event = threading.Event()
         run_id = active_id
         row = {"id": run_id, "topic": request.topic.strip(), "model": request.model,
                "configuration": {"search_provider": request.search_provider,
@@ -220,6 +262,58 @@ def start_run(request: RunRequest):
             active_id = None
             raise
     return row
+
+
+@app.post("/api/runs/{run_id}/cancel", status_code=202)
+def cancel_run(run_id: str):
+    global active_id, active_cancel_event
+    run = read_run(run_id)
+    with active_lock:
+        if active_id != run_id or active_cancel_event is None:
+            raise HTTPException(409, "This run is not active.")
+        active_cancel_event.set()
+        run.update(status="cancelling", cancel_requested_at=timestamp())
+        atomic_json(run_path(run_id), run)
+    return {"id": run_id, "status": "cancelling"}
+
+
+def has_resumable_checkpoint(run_id):
+    if not CHECKPOINT_DB.exists():
+        return False
+    os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
+    from langgraph.checkpoint.sqlite import SqliteSaver
+    with SqliteSaver.from_conn_string(str(CHECKPOINT_DB)) as checkpointer:
+        config = {"configurable": {"thread_id": run_id}}
+        snapshot = checkpointer.get_tuple(config)
+        return bool(snapshot and snapshot.checkpoint.get("channel_values"))
+
+
+@app.post("/api/runs/{run_id}/resume", status_code=202)
+def resume_run(run_id: str):
+    global active_id, active_cancel_event
+    run = read_run(run_id)
+    if run["status"] not in ("interrupted", "cancelled", "failed"):
+        raise HTTPException(409, "Only interrupted, cancelled, or failed runs can be resumed.")
+    if run.get("report"):
+        raise HTTPException(409, "This run already has a completed report.")
+    if not has_resumable_checkpoint(run_id):
+        raise HTTPException(409, "No valid LangGraph checkpoint is available for this run.")
+    request = RunRequest.model_validate({"topic": run["topic"], "model": run["model"],
+                                         **run.get("configuration", {})})
+    with active_lock:
+        if active_id:
+            raise HTTPException(409, "A research run is already active.")
+        active_id = run_id
+        active_cancel_event = threading.Event()
+        run.update(status="queued", error=None, resume_requested_at=timestamp())
+        atomic_json(run_path(run_id), run)
+        try:
+            executor.submit(perform_research, run_id, request, resume=True)
+        except Exception:
+            active_id = None
+            active_cancel_event = None
+            raise
+    return {"id": run_id, "status": "queued"}
 
 
 @app.get("/api/runs/{run_id}/download")

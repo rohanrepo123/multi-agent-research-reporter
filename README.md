@@ -71,9 +71,10 @@ environment variables, never in Git.
 The local dashboard offers quick, standard, and deep runs (1, 2, or up to 4
 research rounds), source budgets, and Markdown/PDF download preferences. Saved
 runs include their configuration, elapsed and per-stage timings, source domains,
-and search/scrape measurements. Provider cost is reported as unavailable unless
-verified model pricing is configured. Search and page-content caches are bounded
-and process-local, with 5- and 15-minute defaults; set
+and search/scrape measurements. SQLite graph checkpoints support resuming
+interrupted runs, and active runs can be cancelled between graph steps. Provider
+cost is reported as unavailable unless verified model pricing is configured.
+Search and page-content caches are bounded and process-local, with 5- and 15-minute defaults; set
 `SEARCH_CACHE_TTL_SECONDS=0` or `SCRAPE_CACHE_TTL_SECONDS=0` to disable them.
 Transient search timeouts and server/rate-limit responses retry up to three
 times; authentication and other permanent errors remain visible.
