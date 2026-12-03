@@ -146,18 +146,17 @@ are five minutes for search and fifteen minutes for page content; set either
 cache. Cache contents are process-local and are not shared across restarts.
 
 Added focused coverage for TTL expiry/eviction, repeated search and scrape cache
-hits, and run-option validation. Evaluation contracts pass 3/3 checks. The full offline Python 3.13 suite passed: **78 tests**. Running Windows async
-TestClient required normal local socket access; the restricted execution context
-blocked socket-pair creation, while the authorized offline run completed. The CI matrix now installs NumPy, runs
-Ruff and pytest-cov, and reports coverage on Python 3.11 and 3.13. The first
-push exposed 79 existing Ruff findings in legacy evaluation and test files. CI
-lint is now scoped to the application and retrieval files changed in this
-increment. The initial CI attempts exposed missing `scikit-learn` and FastAPI
-development dependencies plus a preflight test hardcoded to Windows' venv path.
-The requirements and platform-specific test path were corrected before the
-final green run.
+hits, run-option validation, checkpoint resume, and run cancellation. The
+dashboard now persists graph checkpoints in a local SQLite database. A stopped
+run becomes resumable between graph steps; a provider request already in flight
+finishes before cancellation takes effect. Search/page caches and checkpoints
+remain local to the dashboard process and data directory.
 
-GitHub Actions run 9 passed on Python 3.11 and 3.13. Both jobs passed scoped
-Ruff, all **78 tests**, and the contract command (case pass rate **1.000**).
-Coverage was **66%** across the project. Repository-wide Ruff still reports 79
-older findings in legacy modules that are outside the scoped lint command.
+The local Python 3.13 environment passed **82 tests** with one SQLite integration
+test skipped because that environment did not yet have the new saver package.
+GitHub Actions run 11 installed it and passed the real checkpoint integration
+test. Both Python 3.11 and 3.13 jobs passed scoped Ruff, all **83 tests**, and the
+evaluation contracts (case pass rate **1.000**). Project coverage was **67%**.
+Repository-wide Ruff still reports 79 older findings in legacy modules outside
+the scoped lint command. Earlier CI attempts found and fixed missing `scikit-learn`
+and FastAPI dev dependencies and a preflight test path hardcoded to Windows.
