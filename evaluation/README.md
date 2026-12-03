@@ -23,17 +23,21 @@ Offline latency is fixture execution time, not service latency.
 python -m evaluation.run --mode contracts
 ```
 
-## 2. Evidence-grounded model evaluation: 10 labelled examples
+## 2. Evidence-grounded model evaluation: 8 labelled examples
 
 `golden_research.json` contains synthetic, explicitly fictional evidence packets,
 claims, human-readable label rationales, and required evidence IDs. There are
-3 supported, 4 contradicted, and 3 insufficient-evidence claims. Cases cover
-numeric results, reversed comparisons, missing baselines, percentile confusion,
-dated evidence, corroboration, prompt injection, causality, and generalization.
+2 supported, 3 contradicted, and 3 insufficient-evidence claims. Cases cover dated
+evidence, corroboration, prompt injection, causality, generalization, weighted
+aggregation across unequal groups, subgroup-versus-overall reversals, and confidence
+intervals that include no effect. The last four IDs (G10-G13) form a reserved
+comparison split; G11-G13 are the newly added edge cases.
 
 Labels were authored for this development task, not independently adjudicated.
 This is a small development benchmark, not a statistically representative or
-held-out production test set. Do not tune on it and then claim held-out accuracy.
+held-out production test set. The four-case comparison split is small and comes from
+the same authored dataset; do not describe it as independent production validation.
+Do not tune on it and then claim held-out accuracy.
 
 The live runner calls the application's actual fact-checker with an OpenAI model
 and frozen evidence. It sends only topic, claim, and evidence—not labels or gold
@@ -42,7 +46,7 @@ fact-check reasoning and evidence selection, not retrieval or full-report qualit
 
 | Metric | Definition | Preliminary target |
 | --- | --- | --- |
-| Verdict accuracy | Correct labels / all 10 examples; errors count as wrong | >= 0.80 |
+| Verdict accuracy | Correct labels / all 8 examples; errors count as wrong | >= 0.875 (7/8) |
 | Macro-F1 | Mean F1 over supported, contradicted, insufficient | >= 0.80 |
 | Evidence precision | Correct selected gold IDs / all selected IDs (micro) | >= 0.90 |
 | Evidence recall | Correct selected gold IDs / all required gold IDs (micro) | >= 0.80 |
@@ -56,7 +60,7 @@ recall. Confidence is not calibrated, so no misleading Brier score is reported.
 Evidence precision measures agreement with gold evidence selection, not entailment.
 
 ```powershell
-# Set OPENAI_API_KEY in .env first. Makes up to 10 model calls plus bounded retries.
+# Set OPENAI_API_KEY in .env first. Makes up to 8 model calls plus bounded retries.
 python -m evaluation.run --mode live
 ```
 
@@ -65,3 +69,7 @@ if any predefined threshold is missed. This small benchmark cannot justify a
 production-readiness claim even if all thresholds pass. Add independent annotations,
 larger topic coverage, end-to-end retrieval relevance, claim coverage, and human
 report-quality reviews before making that claim.
+
+Existing files under `evaluation/results/configuration_comparison/` report the prior
+10-case dataset and are retained as historical results. They are not scores for the
+current eight-case dataset; rerun the benchmark before making current comparisons.

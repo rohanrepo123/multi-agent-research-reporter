@@ -95,7 +95,7 @@ def prepare(cases, judge, k):
                          "evaluation/deepeval_adapter.py", "openrouter_client.py"]}},
         sort_keys=True).encode()).hexdigest()
     return {"schema_version": 1, "fingerprint": signature, "created_at": now(), "updated_at": now(),
-        "status": "pending", "dataset": "10 curated synthetic claim-verification cases",
+        "status": "pending", "dataset": "8 curated synthetic claim-verification cases",
         "scope": "Controlled retrieval + claim verification; not full web-research/report quality",
         "case_count": len(cases), "corpus_size": len(corpus), "top_k": k, "judge_model": judge,
         "caveats": ["Small synthetic fixture, not independent real-world validation.",
@@ -217,7 +217,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--retrieval-only", action="store_true")
-    parser.add_argument("--limit", type=int, choices=range(1, 11), default=10)
+    parser.add_argument("--limit", type=int, choices=range(1, 9), default=8)
     parser.add_argument("--top-k", type=int, choices=range(1, 7), default=3)
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--output", type=Path, default=OUTPUT)

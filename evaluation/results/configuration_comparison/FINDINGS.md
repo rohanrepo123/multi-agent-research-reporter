@@ -1,5 +1,9 @@
 ## Measured evaluation and tuning — 1 December 2026
 
+**Historical result:** the metrics below used the previous 10-case dataset. The current
+eight-case dataset adds three harder edge cases and has a new four-case comparison split.
+These historical scores do not measure the current dataset; rerun before comparing it.
+
 Model: `gpt-4o-mini`. These are actual API predictions on ten authored synthetic
 evidence packets. Gold verdicts and rationales were excluded from model requests.
 

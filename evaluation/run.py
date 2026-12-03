@@ -163,7 +163,7 @@ def main(argv=None):
     if args.mode == "contracts":
         return 0 if all(r["passed"] for r in rows) else 1
     metrics = result["metrics"]
-    return 0 if (metrics["completion_rate"] == 1 and metrics["verdict_accuracy"] >= 0.8
+    return 0 if (metrics["completion_rate"] == 1 and metrics["verdict_accuracy"] >= 0.875
                  and metrics["macro_f1"] >= 0.8 and metrics["evidence_precision_micro"] >= 0.9
                  and metrics["evidence_recall_micro"] >= 0.8 and metrics["citation_id_validity"] == 1) else 1
 

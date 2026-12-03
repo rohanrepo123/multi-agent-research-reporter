@@ -11,8 +11,9 @@ Implementation was staged separately; the original checkout was not modified.
   Markdown/PDF export, and overwrite protection.
 - The ten golden software-contract scenarios passed: five valid responses accepted,
   five invalid responses rejected by the intended guard. See evaluation/results.
-- Ten labelled synthetic evidence examples and predefined semantic metrics were
-  added. Live model accuracy/F1 evaluation is blocked by missing API credentials.
+- The initial benchmark had ten labelled synthetic evidence examples. It has since
+  been revised to eight cases with three harder aggregation and uncertainty edge cases.
+  Historical run notes refer to the earlier dataset version.
 - Tests used installed LangGraph 1.2.24, langchain-core 1.8.4,
   langchain-openai 1.8.5, Pydantic 2.12.5, pytest 9.0.3, and ReportLab 4.4.4.
 

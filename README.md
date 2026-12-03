@@ -161,7 +161,7 @@ Offline tests do not validate provider availability or model research quality.
 ## Golden evaluation
 
 See [evaluation/README.md](evaluation/README.md) for the predefined metrics and
-thresholds, ten offline regression cases, and ten labelled synthetic research cases.
+thresholds, ten offline regression cases, and eight labelled synthetic research cases.
 
 ```powershell
 python -m evaluation.run --mode contracts

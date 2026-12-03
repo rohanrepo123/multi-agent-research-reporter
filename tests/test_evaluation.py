@@ -36,7 +36,7 @@ def test_missing_predictions_are_not_dropped():
 
 def test_dataset_integrity():
     gold = json.loads((HERE / "golden_research.json").read_text())
-    assert len(gold) == 10 and len({row["id"] for row in gold}) == 10
+    assert len(gold) == 8 and len({row["id"] for row in gold}) == 8
     for row in gold:
         assert set(row["gold_source_ids"]) <= {source["id"] for source in row["sources"]}
         assert row["gold_verdict"] in {"supported", "contradicted", "insufficient"}

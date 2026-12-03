@@ -28,10 +28,11 @@ They do not measure LLM reasoning accuracy, web retrieval quality, or report fac
 ## Model-quality evaluation
 
 Status: **not run**. No OPENAI_API_KEY or project .env is configured.
-The ten labelled synthetic cases are in evaluation/golden_research.json. Gold labels and
-rationales are withheld from model requests. The predefined thresholds are documented in
-evaluation/README.md. Accuracy, macro-F1, evidence precision/recall, and live latency
-are therefore **unmeasured**, not zero and not assumed to pass.
+At the time of this report, the ten-case synthetic dataset had not been evaluated live.
+The current eight-case dataset supersedes that draft and has three added edge cases.
+Gold labels and rationales remain withheld from model requests. Current accuracy,
+macro-F1, evidence precision/recall, and live latency are **unmeasured**, not zero and
+not assumed to pass.
 
 A live-startup smoke check also returned a blocked status because the preinstalled
 dotenv package could not satisfy pydantic-settings imports. Install requirements in

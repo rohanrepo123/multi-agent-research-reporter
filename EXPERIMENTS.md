@@ -37,7 +37,7 @@ The new comparison is separate from the legacy lexical benchmark:
 ```powershell
 # Small check of all four chat models
 python -m evaluation.provider_benchmark --limit 1 --architectures tfidf --output evaluation/results/provider_smoke.json
-# Full matched experiment: 4 models x 7 retrieval configurations x 10 cases
+# Full matched experiment: 4 models x 7 retrieval configurations x 8 cases
 python -m evaluation.provider_benchmark
 # Add DeepEval faithfulness, answer relevancy and contextual recall
 python -m evaluation.provider_benchmark --quality --output evaluation/results/quality_benchmark.json
