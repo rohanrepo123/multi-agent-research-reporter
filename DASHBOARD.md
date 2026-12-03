@@ -11,3 +11,7 @@ dashboard stores LangGraph checkpoints in `reports/runs/checkpoints.sqlite`;
 interrupted runs can resume from the most recent completed graph step. Cancel
 requests take effect between steps, after any active provider request returns.
 Run and checkpoint files remain local and are excluded from Git.
+
+Source cards include the validated domain, retrieval time, and page-reported
+publication date, author, and publisher when a page exposes that metadata. These
+fields are source-provided context, not independent reliability scores.

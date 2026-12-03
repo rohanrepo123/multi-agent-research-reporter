@@ -68,3 +68,22 @@ def test_scraper_cache_returns_repeat_content_without_second_request(monkeypatch
     assert scraper.scrape("https://example.org/page") == scraper.scrape("https://example.org/page")
     assert len(calls) == 1
     assert scraper.events[-1]["status"] == "cache_hit"
+
+
+def test_html_scrape_extracts_publisher_author_and_page_date(monkeypatch):
+    monkeypatch.setattr("tools.scrape.public_url", lambda url: url)
+    page = b'''<html><head><title>Page title</title>
+    <meta property="og:site_name" content="Research Journal">
+    <meta name="author" content="A. Writer">
+    <meta property="article:published_time" content="2024-06-10T12:00:00Z">
+    </head><body><main>''' + (b"Useful article text. " * 12) + b"</main></body></html>"
+    transport = httpx.MockTransport(lambda request: httpx.Response(
+        200, headers={"content-type": "text/html; charset=utf-8"}, content=page,
+    ))
+    client_type = httpx.Client
+    monkeypatch.setattr("httpx.Client", lambda **kwargs: client_type(transport=transport))
+    document = WebScraper().scrape_with_metadata("https://example.org/article")
+    assert document["title"] == "Page title"
+    assert document["publisher"] == "Research Journal"
+    assert document["author"] == "A. Writer"
+    assert document["published_at"] == "2024-06-10T12:00:00Z"

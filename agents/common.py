@@ -31,11 +31,18 @@ def acquire(queries, sources, search, scraper, settings, limit=None):
                 source_id = "S" + hashlib.sha256(url.encode()).hexdigest()[:12]
                 if source_id in sources:
                     continue
-                content = scraper.scrape(url)
+                if hasattr(scraper, "scrape_with_metadata"):
+                    document = scraper.scrape_with_metadata(url)
+                    content = document["content"]
+                else:
+                    document = {}
+                    content = scraper.scrape(url)
                 sources[source_id] = Source(
-                    id=source_id, url=url, title=hit.title, content=content,
+                    id=source_id, url=url, title=document.get("title") or hit.title, content=content,
                     retrieved_at=datetime.now(timezone.utc).isoformat(),
                     domain=urlsplit(url).hostname,
+                    publisher=document.get("publisher"), author=document.get("author"),
+                    published_at=document.get("published_at"),
                 )
             except Exception as exc:
                 logger.warning("Source retrieval failed (%s)", type(exc).__name__)

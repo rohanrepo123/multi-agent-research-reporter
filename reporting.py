@@ -16,6 +16,13 @@ def prose(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]<>#|])", r"\\\1", text)
 
 
+def source_metadata(text: str) -> str:
+    """Render untrusted source metadata as plain Markdown text."""
+    text = " ".join(text.split())
+    text = re.sub(r"https?://\S+", "[URL omitted]", text, flags=re.I)
+    return re.sub(r"[\[\]<>`*_{}#|\\]", " ", text).strip()
+
+
 def render_report(report: Report, state: dict) -> str:
     checks = {c.claim_id: c for c in state["fact_check_results"]}
     claims = {c.id: c for c in state["analysis"].claims}
@@ -57,8 +64,15 @@ def render_report(report: Report, state: dict) -> str:
         source = sources[sid]
         # Percent-encode Markdown delimiter characters in validated URLs.
         url = source.url.replace("(", "%28").replace(")", "%29").replace(" ", "%20")
-        title = re.sub(r"[\[\]<>\\]", "", " ".join(source.title.split()))
-        lines.append(f"- [{sid}] {title} — retrieved {source.retrieved_at}")
+        title = source_metadata(source.title) or "Untitled source"
+        details = [f"retrieved {source.retrieved_at}"]
+        if source.published_at:
+            details.append(f"page-reported date {source_metadata(source.published_at)}")
+        if source.publisher:
+            details.append(f"publisher metadata {source_metadata(source.publisher)}")
+        if source.author:
+            details.append(f"author metadata {source_metadata(source.author)}")
+        lines.append(f"- [{sid}] {title} — {'; '.join(details)}")
         lines.append(f"[{sid}]: <{url}>")
     return "\n".join(lines) + "\n"
 
