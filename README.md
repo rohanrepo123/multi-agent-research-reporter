@@ -2,6 +2,51 @@
 
 Current dashboard and multi-provider evaluation setup: see [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Measured experiment findings (December 3, 2026)
+
+The initial comparison used the same eight frozen, synthetic cases and TF-IDF
+contexts across all four configured chat models. Failures count as incorrect in
+all-case verdict accuracy; completion is reported separately. These small,
+authored fixtures show development behavior only, not production-quality evidence.
+
+| Chat model | Completed | Accuracy (all 8) | Macro-F1 | Mean generation latency |
+| --- | ---: | ---: | ---: | ---: |
+| OpenRouter Nemotron 3 Ultra | 8/8 | 1.000 | 1.000 | 11.43 s |
+| OpenAI GPT-4o mini | 8/8 | 0.875 | 0.886 | 3.87 s |
+| OpenRouter Nemotron 3.5 Lightning | 6/8 | 0.750 | 0.822 | 19.08 s* |
+| Groq GPT-OSS 120B | 7/8 | 0.750 | 0.775 | 4.29 s* |
+
+*Latency averages completed generations only; the two incomplete models had
+connection/timeout failures. Their missing cases still count against accuracy.
+
+On GPT-4o mini, the OpenAI embedding + lexical RRF hybrid reached 8/8 accuracy
+and 1.000 macro-F1, compared with 7/8 and 0.886 for its TF-IDF baseline. Its
+citation precision was 0.792 versus 0.938 for TF-IDF, so the gain came with more
+citations outside the gold set. Parent-child retrieval scored 6/8 (0.730
+macro-F1). Dense and hybrid retrieval each reached 1.000 recall@3 and 0.375
+precision@3; on this tiny corpus these retrieval precision values did not improve.
+Across the fixed Ultra run, TF-IDF, hybrid RRF, and MMR each scored 8/8, so the
+lexical retrieval changes did not improve verdict accuracy there.
+
+The edge-case comparison found a specific GPT-4o mini difference: TF-IDF
+misclassified G10 (training accuracy without a held-out set) as contradicted,
+while OpenAI hybrid returned insufficient, the gold label. Dense and
+parent-child retrieval missed G11's weighted cohort conclusion. Even so, the
+eight-case set remains too small and its ten-document corpus too limited to
+reliably separate model quality; the 8/8 results are a reason to expand the
+blind evaluation set, not to claim the system is solved.
+
+The retrieval-only comparison found 1.000 recall@3 for every tested strategy.
+Parent-child and OpenAI dense/hybrid retrieval raised MRR/nDCG from TF-IDF's
+0.917/0.938 to 0.938/0.954, but precision@3 remained 0.375. OpenAI embedding
+index creation took about 110 seconds on the first request; warm query retrieval
+averaged under one second. These are descriptive results on eight cases; reranking
+and local BGE embeddings remain unmeasured because `torch` and
+`sentence-transformers` were unavailable in the environment.
+
+See [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) for the protocol and
+[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) for run-level errors, artifacts, and limits.
+
 A modular Python engine that turns a research topic into a source-backed Markdown
 report and optional PDF. A LangGraph supervisor coordinates research, analysis,
 claim verification, and writing. The graph and CLI are independent, ready for a
@@ -40,7 +85,7 @@ analysis and checks so new evidence cannot leave stale results.
 | `agents/analyst.py` | Atomic claims, structure, evidence gaps |
 | `agents/fact_checker.py` | Verification searches, verdicts, confidence |
 | `agents/writer.py` | Report sections tied to checked claim IDs |
-| `tools/search.py` | DuckDuckGo adapter using `ddgs` |
+| `tools/search.py` | Tavily and Firecrawl search adapters with reciprocal-rank fusion |
 | `tools/scrape.py` | Direct HTML/text or optional Firecrawl v2 |
 | `models.py`, `state.py` | Pydantic contracts and shared TypedDict state |
 | `graph.py`, `llm.py` | Dependency injection, orchestration, model calls |
@@ -60,7 +105,8 @@ Copy-Item .env.example .env
 
 Set `OPENAI_API_KEY` in `.env`. Never commit it. `OPENAI_MODEL` defaults to
 `gpt-4o-mini`; use an accessible OpenAI model supporting structured JSON Schema
-output. Model calls incur provider charges. DuckDuckGo needs no API key.
+output. Model calls incur provider charges. Set `TAVILY_API_KEY` and/or
+`FIRECRAWL_API_KEY` for web search; hybrid search combines whichever are present.
 
 Optionally set `FIRECRAWL_API_KEY` for rendered websites. This sends target URLs
 to Firecrawl and may incur additional charges. Without it, HTML/plain text is
@@ -169,6 +215,10 @@ python -m evaluation.run --mode contracts
 python -m evaluation.run --mode live
 ```
 
+See [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) for the controlled model and
+retrieval experiment sequence, and [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) for
+measured outcomes, incomplete stages, and limitations.
+
 To copy an extracted standalone project into a new D: folder, run
 `./Install-On-D.ps1` locally. It refuses a nonempty destination and excludes `.env`.
 
@@ -176,7 +226,7 @@ To copy an extracted standalone project into a new D: folder, run
 
 - Streamlit with streamed progress and source inspection.
 - SQLite/Postgres checkpointers and opt-in memory with retention controls.
-- Tavily, academic search, PDF ingestion, and source reliability metadata.
+- Academic search, PDF ingestion, and source reliability metadata.
 - Exact quotation checks, evaluation datasets, and confidence calibration.
 - Async retrieval, caching, cost budgets, and structured telemetry.
 - Human review before publication and richer export templates.

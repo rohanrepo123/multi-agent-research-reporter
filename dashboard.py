@@ -147,7 +147,9 @@ def perform_research(run_id, request):
         row.update(status="complete", completed_at=timestamp())
     except Exception as exc:
         from openrouter_client import ProviderFailure
-        code = exc.code if isinstance(exc, ProviderFailure) else type(exc).__name__
+        code = (exc.code if isinstance(exc, ProviderFailure) else
+                str(exc) if isinstance(exc, ValueError) and
+                str(exc).startswith("structured_output_validation_failed:") else type(exc).__name__)
         row.update(status="failed", error=code,
                    error_help="Check provider availability, API credentials, and network access. Completed source collection is preserved.")
     finally:
@@ -167,7 +169,7 @@ def start_run(request: RunRequest):
         raise HTTPException(422, "Select one of the configured models.")
     if not request.topic.strip():
         raise HTTPException(422, "Enter a research topic.")
-    if request.search_provider not in ("ddg", "tavily", "hybrid"):
+    if request.search_provider not in ("tavily", "firecrawl", "hybrid"):
         raise HTTPException(422, "Unknown search provider")
     if not credential(request.model):
         raise HTTPException(409, "Add the selected provider key to the server .env file.")

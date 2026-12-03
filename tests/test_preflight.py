@@ -30,12 +30,17 @@ class PreflightTests(unittest.TestCase):
         options=dict(models=[evaluation_ui.MODELS[1]],architectures=['tfidf'],limit=1,top_k=3,repeats=1,quality=True,retrieval_only=False,judge=evaluation_ui.MODELS[1])
         health={'issues':[{'detail':'Missing deepeval. Run setup -Quality.'}]}
         fake=SimpleNamespace(returncode=2,stdout='PREFLIGHT '+json.dumps(health))
-        with tempfile.TemporaryDirectory() as tmp, patch.object(evaluation_ui,'RUNS',Path(tmp)),patch.object(evaluation_ui.subprocess,'run',return_value=fake),patch.object(evaluation_ui.subprocess,'Popen') as start:
-            evaluation_ui.ACTIVE='preflight-test'
-            evaluation_ui.worker('preflight-test',options)
-            state=json.loads((Path(tmp)/'preflight-test/state.json').read_text())
-            self.assertEqual(state['status'],'blocked')
-            self.assertEqual(state['events'][-2]['stage'],'dependency_or_configuration_error')
-            start.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'root'
+            python=root/'.venv'/'Scripts'/'python.exe'
+            python.parent.mkdir(parents=True)
+            python.touch()
+            with patch.object(evaluation_ui,'ROOT',root),patch.object(evaluation_ui,'RUNS',Path(tmp)/'runs'),patch.object(evaluation_ui.subprocess,'run',return_value=fake),patch.object(evaluation_ui.subprocess,'Popen') as start:
+                evaluation_ui.ACTIVE='preflight-test'
+                evaluation_ui.worker('preflight-test',options)
+                state=json.loads((Path(tmp)/'runs'/'preflight-test'/'state.json').read_text())
+                self.assertEqual(state['status'],'blocked')
+                self.assertEqual(state['events'][-2]['stage'],'dependency_or_configuration_error')
+                start.assert_not_called()
 
 if __name__=='__main__':unittest.main()

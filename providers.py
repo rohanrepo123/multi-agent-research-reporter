@@ -2,6 +2,7 @@
 import json
 import os
 import time
+from pydantic import ValidationError
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from openrouter_client import MODELS as ROUTER_MODELS, configured_keys, load_environment, parse_json
@@ -77,6 +78,21 @@ class Gateway:
 
     def ask(self, schema, instruction, payload):
         from llm import POLICY
-        result = self.complete(self.model, [{"role": "system", "content": POLICY + "\n" + instruction},
-            {"role": "user", "content": json.dumps(payload, default=str)}], schema=schema.model_json_schema())
-        return schema.model_validate(parse_json(result["text"]))
+        messages = [{"role": "system", "content": POLICY + "\n" + instruction},
+                    {"role": "user", "content": json.dumps(payload, default=str)}]
+        last_error = None
+        for attempt in range(3):
+            try:
+                result = self.complete(self.model, messages, schema=schema.model_json_schema())
+                return schema.model_validate(parse_json(result["text"]))
+            except (ValidationError, ValueError, json.JSONDecodeError) as exc:
+                last_error = exc
+                if attempt == 2:
+                    break
+                # Return only field paths and error types; never echo model output or evidence.
+                errors = exc.errors() if isinstance(exc, ValidationError) else [{"type": type(exc).__name__}]
+                summary = [{"loc": list(e.get("loc", ())), "type": e.get("type", "invalid_output")}
+                           for e in errors]
+                messages.append({"role": "assistant", "content": "The prior response did not match the required schema."})
+                messages.append({"role": "user", "content": "Correct the response using this validation feedback: " + json.dumps(summary)})
+        raise ValueError("structured_output_validation_failed:" + type(last_error).__name__) from None

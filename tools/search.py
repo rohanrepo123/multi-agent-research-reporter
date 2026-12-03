@@ -1,17 +1,7 @@
-"""DuckDuckGo search: no search API key required."""
-from tenacity import retry, stop_after_attempt, wait_random_exponential
+"""Search adapters for configured API providers."""
 
 from models import SearchHit
 
-
-class DuckDuckGoSearch:
-    @retry(stop=stop_after_attempt(3), wait=wait_random_exponential(min=1, max=5), reraise=True)
-    def search(self, query: str, limit: int) -> list[SearchHit]:
-        from ddgs import DDGS
-
-        results = DDGS(timeout=20).text(query, max_results=limit, backend="duckduckgo")
-        return [SearchHit(url=r["href"], title=r.get("title", "Untitled"),
-                          snippet=r.get("body", "")) for r in results]
 
 class TavilySearch:
     def __init__(self, key):
@@ -53,17 +43,43 @@ class HybridSearch:
             raise RuntimeError("all_search_providers_failed_or_empty")
         return [hits[key] for key in sorted(scores, key=scores.get, reverse=True)[:limit]]
 
+class FirecrawlSearch:
+    def __init__(self, key):
+        self.key = key
+
+    def search(self, query, limit):
+        import httpx
+        with httpx.Client(timeout=30) as client:
+            response = client.post("https://api.firecrawl.dev/v2/search",
+                headers={"Authorization": "Bearer " + self.key},
+                json={"query": query, "limit": limit})
+            response.raise_for_status()
+        data = response.json().get("data", {})
+        rows = data.get("web", []) if isinstance(data, dict) else data
+        return [SearchHit(url=r["url"], title=r.get("title", "Untitled"),
+                          snippet=r.get("description", "")) for r in rows]
+
 def make_search(settings):
     mode = settings.search_provider
     backends = []
-    if mode in ("ddg", "hybrid"):
-        backends.append(DuckDuckGoSearch())
     if mode in ("tavily", "hybrid"):
         if settings.tavily_api_key:
             backends.append(TavilySearch(settings.tavily_api_key.get_secret_value()))
         elif mode == "tavily":
             raise ValueError("missing_tavily_key")
+    if mode in ("firecrawl", "hybrid"):
+        if settings.firecrawl_api_key:
+            backends.append(FirecrawlSearch(settings.firecrawl_api_key.get_secret_value()))
+        elif mode == "firecrawl":
+            raise ValueError("missing_firecrawl_key")
     search = HybridSearch(backends)
-    if mode == "hybrid" and not settings.tavily_api_key:
-        search.events.append({"provider": "TavilySearch", "status": "skipped", "error": "missing_tavily_key"})
+    if mode == "hybrid":
+        for name, configured in (("TavilySearch", settings.tavily_api_key),
+                                 ("FirecrawlSearch", settings.firecrawl_api_key)):
+            if not configured:
+                search.events.append({"provider": name, "status": "skipped", "error": "missing_api_key"})
+        if not backends:
+            raise ValueError("hybrid_search_requires_tavily_or_firecrawl_key")
+    if mode != "hybrid" and not backends:
+        raise ValueError("missing_search_provider_key")
     return search

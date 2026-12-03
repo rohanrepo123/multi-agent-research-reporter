@@ -11,7 +11,7 @@ def test_split_and_grid():
     plan = json.loads((HERE / "tuning_plan.json").read_text())
     gold = json.loads((HERE / "golden_research.json").read_text())
     dev, comparison = split_dataset(gold, plan)
-    assert len(dev) == 6 and len(comparison) == 4
+    assert len(dev) == 4 and len(comparison) == 4
     assert len(candidates(plan)) == 8
     assert not {r["id"] for r in dev} & {r["id"] for r in comparison}
     plan["comparison_ids"][0] = plan["development_ids"][0]

@@ -1,7 +1,7 @@
 from langchain_core.messages import AIMessageChunk
 from providers import Gateway, MODELS, provider
 from evaluation.provider_benchmark import summarize
-from tools.search import HybridSearch
+from tools.search import HybridSearch, make_search
 from models import SearchHit
 
 
@@ -37,4 +37,27 @@ def test_failures_do_not_disappear_from_success_rate():
           dict(model='m',architecture='tfidf',status='generation_failed')]
     result=summarize(rows)[0]
     assert result['success_rate']==0.5
-    assert result['verdict_accuracy']==1
+    assert result['verdict_accuracy']==0.5
+    assert result['completed_verdict_accuracy']==1
+    assert result['macro_f1'] < 1
+
+
+def test_search_provider_configuration_has_no_duckduckgo_fallback():
+    from types import SimpleNamespace
+    import pytest
+    with pytest.raises(ValueError, match="hybrid_search_requires"):
+        make_search(SimpleNamespace(search_provider="hybrid", tavily_api_key=None, firecrawl_api_key=None))
+    search=make_search(SimpleNamespace(search_provider="tavily", tavily_api_key=SimpleNamespace(
+        get_secret_value=lambda: "test-key"), firecrawl_api_key=None))
+    assert [type(x).__name__ for x in search.backends] == ["TavilySearch"]
+
+
+def test_dense_retriever_exposes_lexical_edge_case_ablations():
+    from evaluation.dense_retrieval import ARCHITECTURES, DenseRetriever
+    corpus=[{"id":"A","text":"Cohort A: 9 of 10 participants completed."},
+            {"id":"B","text":"Cohort B: 20 of 100 participants completed."},
+            {"id":"C","text":"An unrelated dated price was 12 dollars."}]
+    retriever=DenseRetriever(corpus)
+    for architecture in ("tfidf", "hybrid_rrf", "mmr", "parent_child"):
+        assert architecture in ARCHITECTURES
+        assert len(retriever.retrieve("weighted completion rate for cohorts", architecture, 2)) == 2

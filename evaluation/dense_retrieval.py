@@ -6,9 +6,10 @@ import time
 from pathlib import Path
 import numpy as np
 from langchain_core.embeddings import Embeddings
-from evaluation.retrieval import Retriever
+from evaluation.retrieval import ARCHITECTURES as LEXICAL_ARCHITECTURES, Retriever
 
-ARCHITECTURES = {"tfidf": {"name": "TF-IDF baseline", "family": "Lexical", "detail": "No embedding model"}}
+ARCHITECTURES = dict(LEXICAL_ARCHITECTURES)
+ARCHITECTURES["tfidf"] = {"name": "TF-IDF baseline", "family": "Lexical", "detail": "No embedding model"}
 for backend in ("openai", "bge"):
     for variant in ("dense", "hybrid", "rerank"):
         ARCHITECTURES[backend + "_" + variant] = {"name": backend.upper() + " " + variant,
@@ -57,8 +58,8 @@ class DenseRetriever:
         self.setup[backend] = {"index_setup_seconds": time.perf_counter()-start, "document_cache_hit": cached}
 
     def retrieve(self, query, architecture, k=3):
-        if architecture == "tfidf":
-            return self.lexical.retrieve(query, k=k)
+        if architecture in LEXICAL_ARCHITECTURES:
+            return self.lexical.retrieve(query, architecture=architecture, k=k)
         backend, variant = architecture.split("_")
         self.initialize(backend)
         embeddings, matrix = self.backends[backend]

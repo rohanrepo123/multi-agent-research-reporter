@@ -1,0 +1,96 @@
+# Experiment log
+
+The protocol is defined in `EXPERIMENT_PLAN.md`. All comparisons use the eight
+authored synthetic cases G05-G13 at k=3. Raw result files are under
+`evaluation/results/experiments/`; they contain per-case predictions, retrieval
+contexts, metrics, and failure classes, but no credentials.
+
+## Stage 0 — Repairs and readiness
+
+- Removed DuckDuckGo from runtime search selection, settings, dependencies, UI,
+  and current documentation. Tavily and Firecrawl are selectable individually
+  or through hybrid reciprocal-rank fusion.
+- Structured model outputs now retry up to three times with sanitized schema
+  feedback. If findings extraction still fails, acquired sources and warnings
+  are returned to graph state and saved in the dashboard run record.
+- Repaired stale tests for the Firecrawl adapter, eight-case 4/4 split, and
+  environment-independent evaluation preflight. Added regression tests for
+  structured retry and evidence preservation.
+- Full offline suite: **69 passed** with normal pytest startup. Ten offline contract cases:
+  **10/10 passed** (1.000 valid acceptance and invalid rejection).
+- Provider preflight passed for all four chat models and OpenAI embeddings.
+  Local BGE/reranker preflight failed because `torch` and
+  `sentence_transformers` are absent. An isolated full-feature install was
+  attempted, then stopped because package downloads were extremely slow; no
+  local reranker result is claimed.
+- `compileall` passed. Ruff is absent from the available runtime, so lint was not
+  run. The browser automation check requires Playwright/Edge and was not run.
+
+## Stage 1 — Retrieval only
+
+`stage1_lexical_matrix.json` compares TF-IDF, word/character RRF, MMR, and
+parent-child retrieval. Each had 1.000 recall@3 and 0.375 precision@3. MRR/nDCG:
+
+| Strategy | MRR | nDCG@3 | Mean retrieval time |
+| --- | ---: | ---: | ---: |
+| TF-IDF | 0.9167 | 0.9375 | 0.0012 s |
+| Hybrid RRF | 0.8750 | 0.9077 | 0.0018 s |
+| MMR | 0.9167 | 0.9375 | 0.0012 s |
+| Parent-child | 0.9375 | 0.9539 | 0.0015 s |
+
+`stage1_openai_retrieval.json` shows OpenAI dense and dense+lexical hybrid both
+at 1.000 recall@3, 0.375 precision@3, 0.9375 MRR, and 0.9539 nDCG@3. Cold
+embedding-index setup took about 109.8 seconds. The reported dense mean retrieval
+time includes that cold setup; subsequent query retrieval was below one second.
+
+## Stage 2 — Chat-model baseline with TF-IDF
+
+`stage2_baseline_model_tfidf.json` compares all four configured models on the
+same cases. Three of 32 generation requests failed; they remain in the eight-case
+denominator. Summary accuracy counts each missing prediction as wrong.
+The separate one-case smoke file confirms the Lightning connection failure was
+intermittent rather than a stable model-quality outcome.
+
+| Model | Completed | All-case accuracy | Macro-F1 | Mean latency* |
+| --- | ---: | ---: | ---: | ---: |
+| Nemotron 3 Ultra | 8/8 | 1.000 | 1.000 | 11.43 s |
+| GPT-4o mini | 8/8 | 0.875 | 0.8857 | 3.87 s |
+| Nemotron 3.5 Lightning | 6/8 | 0.750 | 0.8222 | 19.08 s |
+| GPT-OSS 120B (Groq) | 7/8 | 0.750 | 0.7746 | 4.29 s |
+
+*Mean latency uses completed generations only. Lightning had two
+`OpenAIConnectionError` failures; GPT-OSS had one `APITimeoutError`.
+
+Nemotron 3 Ultra and GPT-4o mini each cited all gold evidence on completed rows.
+Do not interpret 8/8 as a broad accuracy claim: this is a tiny authored suite.
+
+## Stage 3 — Retrieval impact with fixed models
+
+`stage3_retrieval_ablation_ultra.json` completed TF-IDF, hybrid RRF, and MMR on
+all eight cases with the Ultra model; each had 1.000 accuracy, macro-F1, and
+completion. The OpenRouter API then rate-limited parent-child generations: only
+one of eight completed. Its retrieval metrics are usable; answer metrics are
+incomplete and excluded from comparative claims.
+
+`stage4_gpt4o_retrieval_variants.json` compares GPT-4o mini with parent-child,
+OpenAI dense, and OpenAI dense+lexical hybrid. The corresponding GPT-4o TF-IDF
+baseline is in Stage 2:
+
+| Retrieval | Completed | Accuracy (8-case denominator) | Macro-F1 | Citation precision | MRR / nDCG@3 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TF-IDF baseline | 8/8 | 0.875 | 0.8857 | 0.9375 | 0.9167 / 0.9375 |
+| Parent-child | 8/8 | 0.750 | 0.7302 | 0.7917 | 0.9375 / 0.9539 |
+| OpenAI dense | 7/8 | 0.750 | 0.7746 | 0.5476 | 0.9375 / 0.9539 |
+| OpenAI hybrid | 8/8 | 1.000 | 1.000 | 0.7917 | 0.9375 / 0.9539 |
+
+OpenAI dense had one `OpenAIConnectionError` on G07. Hybrid improved verdict
+metrics on this run while lowering gold citation precision. No repeated runs
+were made, so treat it as a promising result, not a settled winner.
+
+## Stage 4/5 — Reranker, repeatability, and judges
+
+Local BGE embeddings and cross-encoder reranking were blocked by missing
+`torch`/`sentence_transformers`; the full optional package installation was
+stopped after slow downloads. The OpenRouter quota also blocked completion of
+the Ultra parent-child run. No DeepEval judge metrics or three-repeat variance
+estimate were run. These remain explicit follow-ups; no reranker win is claimed.

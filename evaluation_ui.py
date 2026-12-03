@@ -13,7 +13,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 RUNS = ROOT / 'evaluation' / 'ui_runs'
 MODELS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-lightning:free', 'openai/gpt-oss-120b', 'gpt-4o-mini']
-ARCHITECTURES = ['tfidf','openai_dense','openai_hybrid','openai_rerank','bge_dense','bge_hybrid','bge_rerank']
+ARCHITECTURES = ['tfidf','hybrid_rrf','mmr','parent_child','openai_dense','openai_hybrid',
+                 'openai_rerank','bge_dense','bge_hybrid','bge_rerank']
 LOCK = threading.RLock()
 ACTIVE = None
 PROCESS = None

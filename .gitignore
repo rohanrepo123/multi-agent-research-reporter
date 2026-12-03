@@ -16,3 +16,4 @@ reports/
 evaluation/ui_runs/
 
 .pip-cache/
+evaluation/cache/

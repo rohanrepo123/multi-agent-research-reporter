@@ -28,16 +28,20 @@ The dashboard model selector supports these exact model IDs:
 - Groq: `openai/gpt-oss-120b`
 - OpenAI: `gpt-4o-mini` (paid API)
 
-Set OPENROUTER_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, and TAVILY_API_KEY in your existing private .env. No keys are displayed in the UI. Availability and free quotas are provider-controlled; selecting a model never switches to another model automatically.
+Set OPENROUTER_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, and at least one of TAVILY_API_KEY or FIRECRAWL_API_KEY in your existing private .env. No keys are displayed in the UI. Availability and free quotas are provider-controlled; selecting a model never switches to another model automatically.
 
-Research runs use LangGraph agents with LangChain chat clients. Choose DDG, Tavily, or their combined ranked results. Failed search providers and model call measurements are retained in run JSON. Hybrid mode uses DDG when Tavily has no key and records that skip.
+Research runs use LangGraph agents with LangChain chat clients. Choose Tavily,
+Firecrawl, or their combined ranked results. DuckDuckGo has been removed.
+Failed search providers and model call measurements are retained in run JSON.
+Hybrid mode uses whichever configured providers have keys and records skipped
+providers; it requires at least one of the two keys.
 
 The new comparison is separate from the legacy lexical benchmark:
 
 ```powershell
 # Small check of all four chat models
 python -m evaluation.provider_benchmark --limit 1 --architectures tfidf --output evaluation/results/provider_smoke.json
-# Full matched experiment: 4 models x 7 retrieval configurations x 8 cases
+# Full matched experiment: 4 models x 10 retrieval configurations x 8 cases
 python -m evaluation.provider_benchmark
 # Add DeepEval faithfulness, answer relevancy and contextual recall
 python -m evaluation.provider_benchmark --quality --output evaluation/results/quality_benchmark.json
@@ -49,9 +53,14 @@ The dashboard displays `evaluation/results/provider_benchmark.json`. Choose that
 
 Baseline: TF-IDF. For each embedding provider, compare cosine dense retrieval, dense + lexical reciprocal-rank fusion, and hybrid retrieval + local BGE cross-encoder reranking (10 candidates). OpenAI uses text-embedding-3-small; local CPU embedding uses BAAI/bge-small-en-v1.5, with query instruction. Reranking uses BAAI/bge-reranker-base. First local use downloads weights. OpenAI embedding and chat calls are billed; retrieval-only can still call the embedding API. Document vectors are cached with a corpus hash. Query embeddings are included in retrieval timing. Cold loading is included and separately annotated in index_setup.
 
-Metrics: recall/precision at k, MRR, nDCG, gold citation precision/recall, completed-answer verdict accuracy, generation success rate, mean/p95 generation latency, first stream event (TFR), first visible content chunk (TTFT), and provider-reported output tokens per total generation second. Missing usage remains null. Deltas against TF-IDF appear in JSON. A stream chunk may contain multiple tokens; TTFT is a client-observed approximation. These are controlled claim-verification cases, not a validation of real-world research reports. Web sources remain outside the frozen test corpus so changing search results cannot confound model/retriever comparisons.
+Metrics: recall/precision at k, MRR, nDCG, gold citation precision/recall, verdict accuracy (all cases, including failed generations), macro-F1, generation success rate, mean/p95 latency, first stream event (TFR), first visible content chunk (TTFT), and provider-reported output tokens per total generation second. Missing usage remains null. Deltas against TF-IDF appear in JSON. A stream chunk may contain multiple tokens; TTFT is a client-observed approximation. These are controlled claim-verification cases, not a validation of real-world research reports. Web sources remain outside the frozen test corpus so changing search results cannot confound model/retriever comparisons.
 
-On this host live smoke calls failed with connection errors for all four providers. No live accuracy or speed claims can be made from those failed calls. Existing vendored DeepEval/Sentry packages may conflict; use a clean virtual environment for optional quality evaluation.
+The historical configuration-comparison report records earlier provider failures.
+Current eight-case measurements and per-case failures are in
+`evaluation/results/experiments/` and summarized in README. Existing vendored
+DeepEval/Sentry versions may conflict; pytest disables DeepEval's unrelated
+autoloader by default while the evaluation CLI imports DeepEval directly when
+requested.
 
 Setup defaults to core dependencies. Use `./Setup-Evaluation.ps1 -Full` for local BGE/reranking and DeepEval. Downloads/extraction and Hugging Face weights use the project drive; pip caching persists in .pip-cache on D:. Restart Evaluation Studio after changing its environment settings.
 

@@ -11,7 +11,6 @@ from agents.writer import write
 from llm import StructuredModel
 from state import ResearchState
 from tools.scrape import WebScraper
-from tools.search import DuckDuckGoSearch
 
 
 def build_graph(settings, *, model=None, search=None, scraper=None, checkpointer=None):

@@ -15,9 +15,16 @@ def research(state, model, search, scraper, settings):
     sources, warnings = acquire(plan.queries, state["sources"], search, scraper, settings, limit)
     if not sources:
         raise RuntimeError("No usable sources were retrieved. Try a narrower topic or another search provider.")
-    findings = model.ask(Findings,
-        "Extract relevant factual findings from retrieved content. Each finding must reference existing source IDs.",
-        {"topic": state["topic"], "sources": evidence_payload(sources)})
+    try:
+        findings = model.ask(Findings,
+            "Extract relevant factual findings from retrieved content. Each finding must reference existing source IDs.",
+            {"topic": state["topic"], "sources": evidence_payload(sources)})
+    except Exception as exc:
+        # Commit acquired evidence to graph state even when extraction is invalid.
+        return {"sources": sources, "research_rounds": state["research_rounds"] + 1,
+                "warnings": state["warnings"] + warnings +
+                    [f"Findings extraction failed ({type(exc).__name__}); collected sources were preserved."],
+                "messages": [AIMessage(content="Sources collected; findings extraction failed.", name="researcher")]}
     validate_source_ids(findings.findings, sources)
     return {"sources": sources, "research_findings": findings.findings,
             "research_rounds": state["research_rounds"] + 1,

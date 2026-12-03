@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"
     tavily_api_key: SecretStr | None = None
-    search_provider: Literal["ddg", "tavily", "hybrid"] = "hybrid"
+    search_provider: Literal["tavily", "firecrawl", "hybrid"] = "hybrid"
 
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-4o-mini"

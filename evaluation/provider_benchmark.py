@@ -25,9 +25,24 @@ def summarize(rows):
     for model, architecture in sorted({(r['model'], r['architecture']) for r in rows}):
         group = [r for r in rows if r['model']==model and r['architecture']==architecture]
         done = [r for r in group if r.get('prediction')]
+        labels = ('supported', 'contradicted', 'insufficient')
+        confusion = {actual: {predicted: 0 for predicted in (*labels, 'error')} for actual in labels}
+        for row in group:
+            actual = row.get('expected_verdict')
+            predicted = (row.get('prediction') or {}).get('verdict', 'error')
+            if actual in confusion:
+                confusion[actual][predicted if predicted in labels else 'error'] += 1
+        f1 = []
+        for label in labels:
+            tp = confusion[label][label]
+            fp = sum(confusion[actual][label] for actual in labels if actual != label)
+            fn = sum(confusion[label][predicted] for predicted in (*labels, 'error') if predicted != label)
+            f1.append(2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0)
         item = dict(model=model, architecture=architecture, cases=len(group), generated=len(done),
-            success_rate=len(done)/len(group), verdict_accuracy=average([float(r['correct']) for r in done]),
-            metrics={})
+            success_rate=len(done)/len(group),
+            verdict_accuracy=sum(bool(r.get('correct')) for r in group)/len(group),
+            completed_verdict_accuracy=average([float(r['correct']) for r in done]),
+            macro_f1=average(f1), confusion_matrix=confusion, metrics={})
         for metric in ('retrieval_recall', 'retrieval_precision', 'mrr', 'ndcg', 'citation_precision', 'citation_recall',
                        'latency_seconds', 'tfr_seconds', 'ttft_seconds', 'output_tokens_per_second', 'retrieval_latency_seconds'):
             item[metric] = average([r[metric] for r in group if r.get(metric) is not None])
@@ -42,7 +57,7 @@ def summarize(rows):
     for s in summaries:
         b=baseline.get(s['model'],{})
         s['delta_from_tfidf']={m:s[m]-b[m] if s.get(m) is not None and b.get(m) is not None else None
-            for m in ('verdict_accuracy','retrieval_recall','ndcg','latency_seconds')}
+            for m in ('verdict_accuracy','macro_f1','retrieval_recall','ndcg','latency_seconds')}
     return summaries
 
 def emit(stage, **details):
@@ -68,7 +83,7 @@ def run(args):
     fingerprint=hashlib.sha256(json.dumps(settings,sort_keys=True).encode()).hexdigest()
     report={'fingerprint':fingerprint,'created_at':now(),'status':'running','rows':[], 'summary':[], 'blockers':[],
         'top_k':args.top_k,'configuration':settings,'caveats':[
-        'Ten synthetic cases; this measures retrieval and claim verification, not full report quality.',
+        'Eight synthetic cases; this measures retrieval and claim verification, not full report quality.',
         'TFR is first stream event; TTFT is first visible content chunk, not necessarily one token.',
         'Throughput is reported output tokens divided by total generation duration; absent usage stays null.',
         'OpenAI chat and embeddings use paid API billing. Local BGE downloads weights on first use.',
@@ -161,7 +176,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--models',nargs='+',choices=MODELS,default=list(MODELS))
     p.add_argument('--architectures',nargs='+',choices=ARCHITECTURES,default=list(ARCHITECTURES))
-    p.add_argument('--limit',type=int,choices=range(1,11),default=10)
+    p.add_argument('--limit',type=int,choices=range(1,9),default=8)
     p.add_argument('--top-k',type=int,choices=range(1,7),default=3)
     p.add_argument('--repeats',type=int,choices=range(1,6),default=1)
     p.add_argument('--quality',action='store_true')
