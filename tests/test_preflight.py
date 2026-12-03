@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,7 +33,7 @@ class PreflightTests(unittest.TestCase):
         fake=SimpleNamespace(returncode=2,stdout='PREFLIGHT '+json.dumps(health))
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'root'
-            python=root/'.venv'/'Scripts'/'python.exe'
+            python=root/'.venv'/'Scripts'/'python.exe' if os.name=='nt' else root/'.venv'/'bin'/'python'
             python.parent.mkdir(parents=True)
             python.touch()
             with patch.object(evaluation_ui,'ROOT',root),patch.object(evaluation_ui,'RUNS',Path(tmp)/'runs'),patch.object(evaluation_ui.subprocess,'run',return_value=fake),patch.object(evaluation_ui.subprocess,'Popen') as start:
