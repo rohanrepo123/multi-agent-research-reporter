@@ -1,5 +1,12 @@
 # Multi-Agent Research & Report Generator
 
+**Live app: [Research Atlas](https://research-atlas-live.onrender.com)**
+
+Ask a research question, follow live agent and tool activity, inspect sources, and
+download the report as Markdown or PDF. Benchmark experiments remain separate
+from the deployed research app. The free Render service may take a moment to wake
+up; download reports you want to keep because its storage is temporary.
+
 Current dashboard and multi-provider evaluation setup: see [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Research achievements
