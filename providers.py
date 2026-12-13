@@ -1,21 +1,24 @@
 """LangChain provider gateway with real streaming timings and no model fallback."""
+
 import json
 import os
 import time
 from pydantic import ValidationError
-from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from openrouter_client import MODELS as ROUTER_MODELS, configured_keys, load_environment, parse_json
 
 MODELS = (*ROUTER_MODELS, "openai/gpt-oss-120b", "gpt-4o-mini")
+
 
 def provider(model):
     if model not in MODELS:
         raise ValueError("Unknown configured model")
     return "openrouter" if model in ROUTER_MODELS else "groq" if model == MODELS[2] else "openai"
 
+
 def selected_model(settings):
     return getattr(settings, settings.llm_provider + "_model")
+
 
 def credential(model, settings=None):
     name = provider(model)
@@ -23,7 +26,10 @@ def credential(model, settings=None):
     if value:
         return value.get_secret_value()
     load_environment()
-    return (configured_keys() or [""])[0] if name == "openrouter" else os.getenv(name.upper() + "_API_KEY", "")
+    return (
+        (configured_keys() or [""])[0] if name == "openrouter" else os.getenv(name.upper() + "_API_KEY", "")
+    )
+
 
 def credentials(model, settings=None):
     if provider(model) != "openrouter":
@@ -38,15 +44,23 @@ def credentials(model, settings=None):
     values.extend(configured_keys())
     return list(dict.fromkeys(value.strip() for value in values if value and value.strip()))
 
+
 class Gateway:
     def __init__(self, model, settings=None):
         self.model = model
         keys = credentials(model, settings)
         if not keys:
             raise ValueError("missing_" + provider(model) + "_key")
-        kwargs = dict(model=model, temperature=0, timeout=120, max_retries=0, max_tokens=3500)
+        kwargs = dict(
+            model=model,
+            temperature=getattr(settings, "temperature", 0),
+            timeout=getattr(settings, "request_timeout", 120),
+            max_retries=2,
+            max_tokens=3500,
+        )
         if provider(model) == "groq":
             from langchain_groq import ChatGroq
+
             self.clients = [ChatGroq(**kwargs, api_key=keys[0])]
         else:
             if provider(model) == "openrouter":
@@ -61,7 +75,9 @@ class Gateway:
             raise ValueError("Gateway model mismatch")
         messages = list(messages)
         if schema:
-            messages.insert(0, {"role": "system", "content": "Return only JSON matching: " + json.dumps(schema)})
+            messages.insert(
+                0, {"role": "system", "content": "Return only JSON matching: " + json.dumps(schema)}
+            )
         start = time.perf_counter()
         first_event = first_content = None
         combined = None
@@ -78,7 +94,11 @@ class Gateway:
                         if isinstance(chunk.content, str) and chunk.content and first_content is None:
                             first_content = elapsed
                         combined = chunk if combined is None else combined + chunk
-                    if combined is None or not isinstance(combined.content, str) or not combined.content.strip():
+                    if (
+                        combined is None
+                        or not isinstance(combined.content, str)
+                        or not combined.content.strip()
+                    ):
                         raise ValueError("empty_model_output")
                     break
                 except Exception as exc:
@@ -91,10 +111,17 @@ class Gateway:
             if combined.response_metadata.get("finish_reason") == "length":
                 raise ValueError("output_truncated")
             usage = combined.usage_metadata or {}
-            self.last = {"latency_seconds": duration, "tfr_seconds": first_event,
-                "ttft_seconds": first_content, "usage": usage,
-                "output_tokens_per_second": usage.get("output_tokens", 0) / duration if usage.get("output_tokens") else None,
-                "status": "complete", "key_slot": key_slot + 1}
+            self.last = {
+                "latency_seconds": duration,
+                "tfr_seconds": first_event,
+                "ttft_seconds": first_content,
+                "usage": usage,
+                "output_tokens_per_second": usage.get("output_tokens", 0) / duration
+                if usage.get("output_tokens")
+                else None,
+                "status": "complete",
+                "key_slot": key_slot + 1,
+            }
             self.measurements.append(self.last.copy())
             return {"text": combined.content, **self.last}
         except Exception:
@@ -106,8 +133,11 @@ class Gateway:
 
     def ask(self, schema, instruction, payload):
         from llm import POLICY
-        messages = [{"role": "system", "content": POLICY + "\n" + instruction},
-                    {"role": "user", "content": json.dumps(payload, default=str)}]
+
+        messages = [
+            {"role": "system", "content": POLICY + "\n" + instruction},
+            {"role": "user", "content": json.dumps(payload, default=str)},
+        ]
         last_error = None
         for attempt in range(3):
             try:
@@ -119,8 +149,17 @@ class Gateway:
                     break
                 # Return only field paths and error types; never echo model output or evidence.
                 errors = exc.errors() if isinstance(exc, ValidationError) else [{"type": type(exc).__name__}]
-                summary = [{"loc": list(e.get("loc", ())), "type": e.get("type", "invalid_output")}
-                           for e in errors]
-                messages.append({"role": "assistant", "content": "The prior response did not match the required schema."})
-                messages.append({"role": "user", "content": "Correct the response using this validation feedback: " + json.dumps(summary)})
+                summary = [
+                    {"loc": list(e.get("loc", ())), "type": e.get("type", "invalid_output")} for e in errors
+                ]
+                messages.append(
+                    {"role": "assistant", "content": "The prior response did not match the required schema."}
+                )
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": "Correct the response using this validation feedback: "
+                        + json.dumps(summary),
+                    }
+                )
         raise ValueError("structured_output_validation_failed:" + type(last_error).__name__) from None

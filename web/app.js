@@ -1,20 +1,126 @@
-const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let config={},bench={},runs=[],poll;
-const names={overview:'Overview',research:'Research studio',comparison:'Model comparison',sources:'Source library',settings:'Configuration'};
-const pct=n=>n==null?'Pending':Math.round(n*100)+'%';
-const model=n=>esc(({'nvidia/nemotron-3-ultra-550b-a55b:free':'Nemotron 3 Ultra (OpenRouter)', 'nvidia/nemotron-3.5-lightning:free':'Nemotron 3.5 Lightning (OpenRouter)', 'openai/gpt-oss-120b':'GPT OSS 120B (Groq)', 'gpt-4o-mini':'GPT-4o mini (OpenAI, paid)'})[n]||n);
-async function api(path,opts){const r=await fetch(path,opts);if(!r.ok){const e=await r.json().catch(()=>({detail:'Request failed'}));throw Error(typeof e.detail==='string'?e.detail:'Please check the input.')}return r.json()}
-function heading(title,sub){return `<div class="heading"><div><div class="eyebrow">RESEARCH ATLAS / WORKSPACE</div><h1>${title}</h1><p>${sub}</p></div><a href="#research" class="pill">＋ New research</a></div>`}
-function warning(){return bench.status==='complete'?'':`<div class="warning">Live evaluation: ${esc(bench.status||'not run')}. ${esc((bench.blockers||[]).join(' · '))}<br>Local retrieval scores are separate from DeepEval model-quality scores.</div>`}
-function render(){clearInterval(poll);const page=names[location.hash.slice(1)]?location.hash.slice(1):'overview';$('#crumb').textContent=names[page];document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));const arches=config.architectures||{};let html=heading(names[page],{overview:'A clear view of your research, evidence, and model performance.',research:'Turn a question into a source-backed report.',comparison:'Inspect saved results across four models and seven retrieval architectures.',sources:'Inspect the evidence behind your saved research.',settings:'Your connection and workspace configuration.'}[page]);
-if(page==='overview'){html+=`<section class="hero"><div class="eyebrow">FROM QUESTION TO UNDERSTANDING</div><h2>Better research starts<br>with better evidence.</h2><p>Research, analyze, verify, and write in one focused workspace.</p><a class="pill" href="#research">Start researching →</a></section><div class="grid">${[['Research reports',runs.filter(r=>r.status==='complete').length,'Saved in this workspace'],['Models',4,'OpenRouter, Groq and OpenAI'],['RAG architectures',7,'Distinct retrieval strategies'],['Evaluated answers',(bench.rows||[]).filter(r=>r.status==='complete').length,'Completed live evaluations']].map(x=>`<div class="card"><small>${x[0]}</small><div class="value">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div>${warning()}<div class="two"><section class="panel"><h2>Retrieval recall @ ${bench.top_k||3}</h2><p>Measured on the synthetic evidence corpus.</p>${(bench.summary||[]).slice(0,4).map(r=>`<div class="barrow"><span>${esc(arches[r.architecture]?.name)}</span><div class="track"><div class="bar" style="width:${100*r.retrieval_recall}%"></div></div><span>${pct(r.retrieval_recall)}</span></div>`).join('')||'<p>No saved retrieval results yet.</p>'}<small>Retrieval measurements do not assess generated answers.</small></section><section class="panel"><h2>Your model lineup</h2>${(config.models||[]).map(m=>`<div class="model"><b>${model(m)}</b><small>${esc(m)}</small><p>Configured · live availability not verified</p></div>`).join('')}</section></div><h2>Retrieval baselines and improvements</h2><div class="grid">${Object.values(arches).map((a,i)=>`<div class="card"><span class="pill">0${i+1}</span><h3>${a.name}</h3><p>${a.detail}</p><small>${a.family}</small></div>`).join('')}</div>`;}
-if(page==='research'){html+=`<div class="two"><section class="panel"><h2>What would you like to investigate?</h2><form id="research-form"><label for="topic">Research question</label><textarea id="topic" required minlength="3" maxlength="2000" placeholder="Compare RAG and fine-tuning for enterprise search…"></textarea><label for="model">Model</label><select id="model">${(config.models||[]).map(m=>`<option value="${esc(m)}">${model(m)}</option>`).join('')}</select><label for="search">Search</label><select id="search"><option value="hybrid">Tavily + Firecrawl</option><option value="tavily">Tavily</option><option value="firecrawl">Firecrawl</option></select><label for="budget">Source budget</label><select id="budget"><option>4</option><option selected>8</option><option>12</option></select><label for="depth">Research depth</label><select id="depth"><option value="quick">Quick · 1 research round</option><option value="standard" selected>Standard · 2 rounds</option><option value="deep">Deep · up to 4 rounds</option></select><label for="format">Report downloads</label><select id="format"><option value="both" selected>Markdown and PDF</option><option value="markdown">Markdown</option><option value="pdf">PDF</option></select><div class="actions"><button class="primary" type="submit">Start research →</button></div><small>Research uses the selected provider and web search. OpenAI usage is billed to your API account. It does not run DeepEval.</small></form></section><section class="panel"><h2>Your research team</h2>${[['01','Research','Discover and collect source material.'],['02','Analyze','Structure findings and identify evidence gaps.'],['03','Verify','Check claims against available sources.'],['04','Write','Build a report with an evidence audit.']].map(x=>`<div class="model"><span class="pill">${x[0]}</span> <b>${x[1]}</b><p>${x[2]}</p></div>`).join('')}</section></div><h2>Research history</h2>${runs.length?`<div class="panel">${runs.map(r=>`<div class="model"><b>${esc(r.topic)}</b><p>${model(r.model)} · ${esc(r.status)} · ${r.source_count||0} sources</p><button data-run="${r.id}">Open report</button></div>`).join('')}</div>`:'<div class="panel empty">Your first research report will appear here.</div>'}`;}
-if(page==='comparison'){html+=warning()+`<div class="panel"><h2>Architecture × model</h2><p>Missing metrics stay pending. No evaluations are launched by this dashboard.</p><div class="table-wrap"><table><thead><tr><th>Model / architecture</th><th>Recall</th><th>Verdict accuracy</th><th>Faithfulness</th><th>Relevancy</th><th>Latency / p95 (s)</th><th>TFR / TTFT (s)</th><th>MRR / nDCG</th><th>Success</th><th>Completed</th></tr></thead><tbody>${(bench.summary||[]).map(r=>`<tr><td>${model(r.model)}<small>${esc(arches[r.architecture]?.name)}</small></td><td>${pct(r.retrieval_recall)}</td><td>${pct(r.verdict_accuracy)}</td><td>${pct(r.metrics.faithfulness.score)}<small>${r.metrics.faithfulness.completed}/${r.cases}</small></td><td>${pct(r.metrics.answer_relevancy.score)}</td><td>${r.latency_seconds?.toFixed(2)??"Pending"} / ${r.p95_latency_seconds?.toFixed(2)??"Pending"}</td><td>${r.tfr_seconds?.toFixed(2)??"Pending"} / ${r.ttft_seconds?.toFixed(2)??"Pending"}</td><td>${pct(r.mrr)} / ${pct(r.ndcg)}</td><td>${pct(r.success_rate)}</td><td>${r.generated}/${r.cases}</td></tr>`).join('')}</tbody></table></div></div><h2>Case-level evidence</h2><select id="case-select"><option value="">Select a case to inspect</option>${(bench.rows||[]).map((r,i)=>`<option value="${i}">${r.case_id} · ${model(r.model)} · ${r.architecture}</option>`).join('')}</select><ul>${(bench.caveats||[]).map(c=>`<li><p>${esc(c)}</p></li>`).join('')}</ul><button id="export">Download saved results JSON</button>`;}
-if(page==='sources'){html+=`<div class="panel"><h2>Report sources</h2>${runs.length?runs.map(r=>`<div class="model"><b>${esc(r.topic)}</b><p>${r.source_count||0} collected sources</p><button data-run="${r.id}">Inspect sources</button></div>`).join(''):'<div class="empty">Sources appear here after a research run.</div>'}</div>`;}
-if(page==='settings'){html+=`<div class="two"><section class="panel"><h2>Provider connection</h2><div class="model">Configured API keys <b>${config.key_count||0}</b></div><p>Credentials are loaded on the server from your .env file. Key values are never sent to this interface.</p><p>Requests use the selected provider without automatic model fallback. Failed evaluations remain visible and can be resumed.</p></section><section class="panel"><h2>Evaluation workflow</h2><p>Install evaluation dependencies, then run the benchmark from the project directory:</p><pre>python -m pip install -r requirements-evaluation.txt\npython -m evaluation.provider_benchmark</pre><p>Completed answers and individual metrics are checkpointed. Refresh this dashboard after the CLI run.</p></section></div>`;}
-$('#content').innerHTML=html;document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>showRun(b.dataset.run));$('#research-form')?.addEventListener('submit',start);$('#case-select')?.addEventListener('change',e=>{if(e.target.value==='')return;const r=bench.rows[Number(e.target.value)];show(`<h2>${esc(r.claim)}</h2><p>${esc(r.status)} · expected verdict: ${esc(r.expected_verdict)}</p>${r.prediction?`<pre>${esc(JSON.stringify(r.prediction,null,2))}</pre>`:'<p>Model answer pending.</p>'}${r.retrieved.map(d=>`<div class="source"><b>${esc(d.id)}</b><p>${esc(d.text)}</p></div>`).join('')}`)});$('#export')?.addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(bench,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='rag-benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});}
-function show(html){$('#detail-content').innerHTML=html;if(!$('#detail').open)$('#detail').showModal()}
-async function showRun(id){try{const r=await api('/api/runs/'+id);show(`<h2>${esc(r.topic)}</h2><p>${esc(r.status)} · ${model(r.model)} · ${esc(r.elapsed_seconds==null?'elapsed time pending':r.elapsed_seconds+' s')}</p><p>Depth: ${esc(r.configuration?.research_depth||'unknown')} · Source budget: ${esc(r.configuration?.max_sources||'unknown')} · Cost: unavailable</p><p>Stage timings: ${r.events.map(e=>esc(e.stage)+' ('+esc(e.elapsed_seconds??'—')+' s)').join(' → ')}</p>${['queued','running','cancelling'].includes(r.status)?'<button id="cancel-run">Cancel run</button>':''}${['interrupted','cancelled','failed'].includes(r.status)&&!r.report?'<button id="resume-run">Resume from checkpoint</button>':''}${r.error?`<div class="warning">${esc(r.error)}<p>${esc(r.error_help)}</p></div>`:''}${r.status==='complete'?`<div class="actions">${r.configuration?.output_format!=='pdf'?`<a href="/api/runs/${id}/download">Download Markdown</a>`:''}${r.configuration?.output_format!=='markdown'?`<a href="/api/runs/${id}/download?format=pdf">Download PDF</a>`:''}</div><pre>${esc(r.report)}</pre>`:''}<h3>Sources</h3>${r.sources.map(s=>`<div class="source"><b>${esc(s.title)}</b><p>${esc(s.domain||'domain unavailable')} · retrieved ${esc(s.retrieved_at)}</p>${s.published_at?`<p>Page-reported date: ${esc(s.published_at)}</p>`:''}${s.publisher?`<p>Publisher metadata: ${esc(s.publisher)}</p>`:''}${s.author?`<p>Author metadata: ${esc(s.author)}</p>`:''}<p>${esc(s.url)}</p><p>${esc(s.content)}</p></div>`).join('')}`);$('#cancel-run')?.addEventListener('click',async()=>{await api('/api/runs/'+id+'/cancel',{method:'POST'});await showRun(id)});$('#resume-run')?.addEventListener('click',async()=>{await api('/api/runs/'+id+'/resume',{method:'POST'});await showRun(id)});if(['queued','running','cancelling'].includes(r.status)){clearInterval(poll);poll=setInterval(()=>{if($('#detail').open)showRun(id);else clearInterval(poll)},3000)}else{clearInterval(poll)}}catch(e){$('#notice').textContent=e.message}}
-async function start(e){e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const r=await api('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:$('#topic').value,model:$('#model').value,search_provider:$('#search').value,max_sources:Number($('#budget').value),research_depth:$('#depth').value,output_format:$('#format').value})});await showRun(r.id)}catch(e){$('#notice').textContent=e.message}finally{button.disabled=false}}
-async function refresh(){try{[config,bench,runs]=await Promise.all([api('/api/config'),api('/api/benchmark'),api('/api/runs')]);$('#notice').textContent='';render()}catch(e){$('#notice').textContent=e.message;$('#content').innerHTML='<p>Workspace data could not be loaded. Check that the dashboard server is running.</p>'}}
-$('#refresh').onclick=refresh;$('#detail .close').onclick=()=>{$('#detail').close();clearInterval(poll)};window.addEventListener('hashchange',render);refresh();
+'use strict';
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels = {'nvidia/nemotron-3-ultra-550b-a55b:free':'Nemotron Ultra', 'nvidia/nemotron-3.5-lightning:free':'Nemotron Lightning', 'openai/gpt-oss-120b':'GPT OSS · Groq', 'gpt-4o-mini':'GPT-4o mini · OpenAI'};
+const stageNames = {researcher:'Finding useful sources',analyst:'Organizing the findings',fact_checker:'Checking the evidence',writer:'Writing your report'};
+let configuration = {}, reports = [], current = null, timer = null, busy = false;
+let draft = {topic:'', model:'', max_sources:8};
+try { draft = {...draft, ...JSON.parse(sessionStorage.getItem('atlas-draft') || '{}')}; } catch { /* Storage may be disabled. */ }
+const saveDraft = () => { try { sessionStorage.setItem('atlas-draft', JSON.stringify(draft)); } catch { /* Optional convenience. */ } };
+const activeStatus = status => ['queued','running'].includes(status);
+const selectedId = () => location.hash.startsWith('#report/') ? location.hash.slice(8) : null;
+const dateLabel = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
+async function api(path, options) {
+  const response = await fetch(path, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(typeof body.detail === 'string' ? body.detail : 'We could not load that information. Please try again.');
+  return body;
+}
+function announce(message) { $('#notice').textContent = message; }
+function history() {
+  $('#history').innerHTML = reports.length ? reports.map(r => `<a class="history-item ${r.id === selectedId() ? 'active' : ''}" href="#report/${encodeURIComponent(r.id)}"><span class="history-title">${esc(r.topic)}</span><small>${esc(dateLabel(r.created_at))} · ${r.status==='complete'?'Ready to read':activeStatus(r.status)?'In progress':r.status==='interrupted'?'Interrupted':'Could not finish'}</small></a>`).join('') : '<p class="empty-note">A fresh page.<br>Your research reports will appear here.</p>';
+}
+function connectionDetails() {
+  const rows = [['AI service', Object.values(configuration.configured_providers || {}).some(Boolean)], ['Web search', Object.values(configuration.search_providers || {}).some(Boolean)]];
+  $('#setup-content').innerHTML = `<p class="muted">Connections are managed by the workspace owner. Keys stay on the server.</p>${rows.map(([name,ready])=>`<div class="connection"><b>${name}</b><span>${ready?'Key configured':'Needs setup'}</span></div>`).join('')}<p class="hint">A configured key does not guarantee that the service is available or has remaining credits.</p>${configuration.ready?'':'<p>Ask the workspace owner to add an AI provider key and a Tavily or Firecrawl key to the local <code>.env</code> file, then restart Research Atlas.</p>'}<p class="muted">Your questions and collected evidence are sent to the selected AI provider. Search queries and page addresses are sent to web-search services. Provider charges may apply.</p>`;
+  $('#setup').showModal();
+}
+function home() {
+  current = null;
+  const usable = (configuration.models || []).filter(m => configuration.configured_providers?.[m]);
+  if (!usable.includes(draft.model)) draft.model = configuration.default_model || usable[0] || '';
+  $('#content').innerHTML = `<section class="intro"><div class="eyebrow">A QUESTION IS A GOOD PLACE TO START</div><h1>Make room for<br><em>a clearer picture.</em></h1><p>Explore a topic, weigh the evidence, and leave with a report you can actually use.</p></section>
+    ${!configuration.ready?'<div class="notice">Your research desk needs a connection before it can start. <button class="text-button" id="connect">See what’s needed</button></div>':''}
+    ${configuration.active_run?`<div class="notice">A report is already being researched. <a href="#report/${encodeURIComponent(configuration.active_run)}">Follow its progress →</a></div>`:''}
+    <form id="research-form" class="composer"><label for="topic">What would you like to understand?</label><textarea id="topic" name="topic" required minlength="3" maxlength="2000" placeholder="For example: What should I consider before buying an electric car?">${esc(draft.topic)}</textarea>
+    <div class="composer-actions"><small>We’ll find sources, check the evidence, and bring it together. This can take a few minutes.</small><button class="primary" id="start" ${!configuration.ready||configuration.active_run?'disabled':''}>Research this topic <span aria-hidden="true">↗</span></button></div>
+    <details class="options"><summary>Research options</summary><div class="option-fields"><div><label for="model">AI service</label><select id="model">${usable.length?usable.map(m=>`<option value="${esc(m)}" ${draft.model===m?'selected':''}>${esc(labels[m]||m)}</option>`).join(''):'<option>No service connected</option>'}</select></div><div><label for="depth">How much detail?</label><select id="depth"><option value="4" ${draft.max_sources===4?'selected':''}>Quick overview · up to 4 sources</option><option value="8" ${draft.max_sources===8?'selected':''}>Balanced · up to 8 sources</option><option value="12" ${draft.max_sources===12?'selected':''}>Deeper look · up to 12 sources</option></select></div></div><p class="hint">More sources may take longer. Usage is billed under your connected provider’s plan. Questions and evidence are shared with that provider.</p></details></form>
+    <section class="examples"><h2>Or follow your curiosity</h2><div class="example-grid">${[['01','Compare the practical benefits and limitations of electric cars for everyday commuting.','Make a better decision'],['02','What does current evidence say about walking and its effects on health?','Explore the evidence'],['03','Explain how solar panels work and the main factors that affect their output.','Understand something new']].map(([n,q,label])=>`<button class="example" type="button" data-question="${esc(q)}"><span>${n} /</span>${label} <span aria-hidden="true" style="display:inline;font-size:14px">↗</span></button>`).join('')}</div></section>
+    <section class="how" aria-label="How research works"><div><b><span class="step-number">01</span> Follow the sources</b>Find relevant material.</div><div><b><span class="step-number">02</span> Check the evidence</b>Keep uncertainty visible.</div><div><b><span class="step-number">03</span> Take it with you</b>Read, copy, or download.</div></section>`;
+  $('#connect')?.addEventListener('click', connectionDetails);
+  $('#topic').addEventListener('input',e=>{draft.topic=e.target.value;saveDraft();});
+  $('#model').addEventListener('change',e=>{draft.model=e.target.value;saveDraft();});
+  $('#depth').addEventListener('change',e=>{draft.max_sources=Number(e.target.value);saveDraft();});
+  document.querySelectorAll('[data-question]').forEach(b=>b.addEventListener('click',()=>{draft.topic=b.dataset.question;$('#topic').value=draft.topic;saveDraft();$('#topic').focus();}));
+  $('#research-form').addEventListener('submit',startResearch);
+}
+async function startResearch(event) {
+  event.preventDefault();
+  if (busy) return;
+  const topic = $('#topic').value.trim();
+  if (topic.length < 3) { announce('Please enter a question with at least three characters.'); $('#topic').focus(); return; }
+  busy = true; $('#start').disabled = true; announce('');
+  try {
+    const run = await api('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,model:draft.model,max_sources:draft.max_sources,search_provider:'hybrid'})});
+    configuration.active_run = run.id;
+    reports.unshift(run); location.hash = 'report/'+run.id; history();
+  } catch (error) { announce(error.message); }
+  finally { busy = false; if ($('#start')) $('#start').disabled = !configuration.ready || Boolean(configuration.active_run); }
+}
+function safeUrl(value) { try { const u = new URL(value); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : null; } catch { return null; } }
+function inline(text, sources) {
+  // Escape first; only controlled emphasis and validated citation links become HTML.
+  return esc(text.replace(/\\([\\`*_{}\[\]<>#|])/g,'$1')).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\[(S[a-zA-Z0-9_-]+)\]/g,(match,id)=>{
+    const url = safeUrl(sources.find(s=>s.id===id)?.url);
+    return url ? `<a class="citation" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open source ${esc(id)}">[${esc(id)}]</a>` : match;
+  });
+}
+function renderMarkdown(markdown, sources) {
+  return markdown.split(/\r?\n/).map(line=>{
+    const reference = line.match(/^\[([^\]]+)\]:\s*<(.+)>$/);
+    if (reference) { const url=safeUrl(reference[2]); return url?`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a></p>`:''; }
+    const heading=line.match(/^(#{1,3}) (.+)$/);
+    if(heading) return `<h${heading[1].length}>${inline(heading[2],sources)}</h${heading[1].length}>`;
+    if(line.startsWith('- ')) return `<p class="report-list-item">${inline(line.slice(2),sources)}</p>`;
+    return line.trim()?`<p>${inline(line,sources)}</p>`:'';
+  }).join('');
+}
+function sourceList(sources) {
+  if(!sources.length) return '';
+  return `<section class="sources"><h2>Go to the source <span class="muted">(${sources.length})</span></h2><p class="hint">Read the original material and the excerpts used in this report.</p>${sources.map(s=>{const url=safeUrl(s.url);return `<details class="source"><summary>${esc(s.title||'Untitled source')}</summary>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open original source ↗</a>`:''}<p>${esc(s.content)}</p></details>`;}).join('')}</section>`;
+}
+function showReport(run) {
+  current=run;
+  const sources=run.sources||[], isActive=activeStatus(run.status);
+  const completedStages=new Set((run.events||[]).map(e=>e.stage));
+  const completed=run.status==='complete';
+  let body=`<section class="report-header"><div class="eyebrow">${completed?'YOUR RESEARCH, BROUGHT TOGETHER':isActive?'RESEARCH IN PROGRESS':'YOUR RESEARCH'}</div><h1>${esc(run.topic)}</h1><div class="report-meta">${esc(labels[run.model]||run.model)} · ${sources.length} sources collected${run.created_at?' · '+esc(dateLabel(run.created_at)):''}</div></section>`;
+  if(isActive) {
+    let next='Finding useful sources';
+    for(const key of Object.keys(stageNames)) {if(!completedStages.has(key)){next=stageNames[key];break;}}
+    if (run.activity?.length) next = esc(run.activity.at(-1).label);
+    body+=`<section class="progress-card" aria-live="polite"><div class="progress-heading"><span class="spinner" aria-hidden="true"></span><h2>${next}</h2></div><p class="progress-detail">You can leave this page and return from Your reports. Keep Research Atlas running on this computer.</p><ol class="steps">${Object.keys(stageNames).map((key,i)=>`<li class="${completedStages.has(key)?'done':''}">${completedStages.has(key)?'✓':String(i+1).padStart(2,'0')} ${['Find sources','Organize findings','Check evidence','Write report'][i]}</li>`).join('')}</ol></section>`;
+  } else if(completed) {
+    body+=`<div class="actions"><a class="primary" href="/api/runs/${encodeURIComponent(run.id)}/download?format=pdf">Download PDF ↓</a><a class="secondary" href="/api/runs/${encodeURIComponent(run.id)}/download">Save Markdown</a><button class="secondary" id="copy-report">Copy report</button></div><article class="paper report-body" aria-label="Research report">${renderMarkdown(run.report||'',sources)}</article>`;
+  } else {
+    body+=`<section class="warning"><h2 class="error-title">${run.status==='interrupted'?'This research was interrupted':'We couldn’t finish this report'}</h2><p>${esc(run.status==='interrupted'?'Research Atlas closed before the report finished. You can start the same question again.':run.error_help||'The research service could not complete this request. Try again or choose another connected AI service.')}</p><button class="secondary" id="retry">Try this question again</button></section>`;
+  }
+  if((run.warnings||[]).length) body+=`<details class="warning"><summary>Some sources or research steps were unavailable (${run.warnings.length})</summary><p>These limits may affect the report’s coverage. Review the evidence before relying on its conclusions.</p></details>`;
+  const activity = run.activity || [];
+  if (activity.length || isActive) {
+    const latest = activity.at(-1);
+    body += `<section class="activity-panel" aria-label="Live research activity"><div class="activity-title"><div><div class="eyebrow">RESEARCH CONTROL ROOM</div><h2>${isActive ? 'Your research, in motion' : 'How this report came together'}</h2></div><span class="live-badge">${isActive ? '● LIVE' : 'SESSION LOG'}</span></div><div class="activity-stats"><div><small>Selected model</small><strong>${esc(labels[run.model] || run.model)}</strong></div><div><small>Evidence collected</small><strong>${sources.length} sources</strong></div><div><small>Current operation</small><strong>${esc(isActive ? latest?.label || 'Starting research' : run.status)}</strong></div></div><p class="hint">Live operation updates from the research engine. Model reasoning is private.</p><ol class="activity-feed">${activity.slice(-12).reverse().map((event,i)=>`<li><span class="${isActive && i===0 && event.status==='running' ? 'spinner' : 'activity-mark'}" aria-hidden="true">${event.status==='complete'?'✓':event.status==='failed'?'!':isActive && i===0?'':'·'}</span><div><b>${esc(event.label)}</b><small>${esc(event.status==='running'?'Started':event.status==='complete'?'Completed':'Could not complete')}</small></div><time>${esc(new Date(event.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</time></li>`).join('') || '<li>Preparing your research workspace…</li>'}</ol></section>`;
+  }
+  body+=sourceList(sources); $('#content').innerHTML=body;
+  $('#retry')?.addEventListener('click',()=>{draft={topic:run.topic,model:run.model,max_sources:run.options?.max_sources||8};saveDraft();location.hash='new';});
+  $('#copy-report')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(run.report);announce('Report copied.');}catch{announce('Copy is unavailable in this browser. Use Save Markdown to keep the report.');}});
+}
+async function loadReport(id) {
+  try {
+    const run=await api('/api/runs/'+encodeURIComponent(id));
+    if(selectedId()!==id) return;
+    showReport(run);
+    if(activeStatus(run.status)) { configuration.active_run=id; timer=setTimeout(()=>loadReport(id),2000); }
+    else { if(configuration.active_run===id) configuration.active_run=null; reports=await api('/api/runs');history(); }
+  } catch(error) { if(selectedId()!==id)return; announce(error.message);$('#content').innerHTML='<p>This report could not be loaded. <a href="#new">Return to your research desk.</a></p>'; }
+}
+function route() { clearTimeout(timer);announce('');history();const id=selectedId();if(id){$('#content').innerHTML='<p class="loading">Opening report…</p>';loadReport(id);}else home(); }
+async function refresh() {
+  try { [configuration,reports]=await Promise.all([api('/api/config'),api('/api/runs')]);route(); }
+  catch(error) {announce(error.message);$('#content').innerHTML='<p>Could not connect to Research Atlas. Make sure the app is running, then use Refresh reports.</p>';}
+}
+$('#refresh').addEventListener('click',refresh);
+$('#setup-open').addEventListener('click',connectionDetails);
+$('#setup-close').addEventListener('click',()=>$('#setup').close());
+window.addEventListener('hashchange',route);
+refresh();

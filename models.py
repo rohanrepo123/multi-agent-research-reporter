@@ -14,10 +14,6 @@ class Source(Schema):
     title: str
     content: str
     retrieved_at: str
-    domain: str | None = None
-    publisher: str | None = None
-    author: str | None = None
-    published_at: str | None = None
 
 
 class SearchHit(Schema):

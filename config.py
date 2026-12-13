@@ -29,11 +29,16 @@ class Settings(BaseSettings):
     search_results: int = Field(default=3, ge=1, le=5)
     request_timeout: float = Field(default=30, ge=1, le=120)
     source_char_limit: int = Field(default=8000, ge=500, le=16000)
-    search_cache_ttl_seconds: int = Field(default=300, ge=0, le=86400)
-    scrape_cache_ttl_seconds: int = Field(default=900, ge=0, le=86400)
 
     @model_validator(mode="after")
     def validate_credentials(self):
+        allowed_models = {
+            "openai": {"gpt-4o-mini"},
+            "groq": {"openai/gpt-oss-120b"},
+            "openrouter": {"nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free"},
+        }
+        if getattr(self, self.llm_provider + "_model") not in allowed_models[self.llm_provider]:
+            raise ValueError("Unsupported model for the selected provider; use a model listed in README.md.")
         if self.llm_provider == "groq":
             if not self.groq_api_key or not self.groq_api_key.get_secret_value().strip():
                 raise ValueError("Set GROQ_API_KEY.")

@@ -1,4 +1,5 @@
 """Server-only OpenRouter gateway. Never logs credentials or provider response bodies."""
+
 from __future__ import annotations
 
 import json
@@ -24,8 +25,10 @@ def load_environment():
 def configured_keys():
     load_environment()
     names = ["OPENROUTER_API_KEY", "OPENROUTER_API_KEY_BACKUP", "OPENROUTER_API_KEY_BACKUP2"]
-    names += sorted((name for name in os.environ if re.fullmatch(r"OPENROUTER_API_KEY_\d+", name)),
-                    key=lambda name: int(name.rsplit("_", 1)[1]))
+    names += sorted(
+        (name for name in os.environ if re.fullmatch(r"OPENROUTER_API_KEY_\d+", name)),
+        key=lambda name: int(name.rsplit("_", 1)[1]),
+    )
     values = [os.getenv(n, "").strip() for n in names]
     values += re.split(r"[,;\n]", os.getenv("OPENROUTER_API_KEYS", ""))
     return list(dict.fromkeys(v.strip() for v in values if v.strip()))
@@ -75,8 +78,7 @@ class OpenRouterClient:
         self.http.close()
 
     def _event(self, code, slot):
-        self.events.append({"code": code, "key_slot": slot + 1,
-                            "at": datetime.now(timezone.utc).isoformat()})
+        self.events.append({"code": code, "key_slot": slot + 1, "at": datetime.now(timezone.utc).isoformat()})
         self.events = self.events[-100:]
 
     def catalog(self):
@@ -99,20 +101,31 @@ class OpenRouterClient:
             raise ProviderFailure("model_not_allowed")
         if not self.keys:
             raise ProviderFailure("missing_openrouter_keys")
-        payload = {"model": model, "messages": list(messages), "temperature": 0,
-                   "max_tokens": max_tokens, "stream": False}
+        payload = {
+            "model": model,
+            "messages": list(messages),
+            "temperature": 0,
+            "max_tokens": max_tokens,
+            "stream": False,
+        }
         if schema:
-            payload["messages"] = [{"role": "system", "content":
-                "Return only valid JSON matching this schema: " + json.dumps(schema)}] + payload["messages"]
+            payload["messages"] = [
+                {
+                    "role": "system",
+                    "content": "Return only valid JSON matching this schema: " + json.dumps(schema),
+                }
+            ] + payload["messages"]
         last_error = "provider_unavailable"
         # Serialize and pace requests across all keys, including retry attempts.
         with self.lock:
             for attempt in range(max(self.max_attempts, len(self.keys))):
                 slots = [i for i in range(len(self.keys)) if i not in self.disabled]
                 if not slots:
-                    code = ("all_keys_daily_quota_exhausted"
-                            if len(self.daily_quota_exhausted) == len(self.keys)
-                            else "all_keys_unavailable")
+                    code = (
+                        "all_keys_daily_quota_exhausted"
+                        if len(self.daily_quota_exhausted) == len(self.keys)
+                        else "all_keys_unavailable"
+                    )
                     raise ProviderFailure(code)
                 now = self.clock()
                 ready = [i for i in slots if self.cooldowns.get(i, 0) <= now]
@@ -127,13 +140,15 @@ class OpenRouterClient:
                 self.next_allowed = self.clock() + self.interval
                 start = self.clock()
                 try:
-                    response = self.http.post("/chat/completions", json=payload,
-                        headers={"Authorization": "Bearer " + self.keys[slot],
-                                 "X-Title": "Research Atlas"})
+                    response = self.http.post(
+                        "/chat/completions",
+                        json=payload,
+                        headers={"Authorization": "Bearer " + self.keys[slot], "X-Title": "Research Atlas"},
+                    )
                 except httpx.HTTPError:
                     last_error = "network_unavailable"
                     self._event(last_error, slot)
-                    self.cooldowns[slot] = self.clock() + min(5, 2 ** attempt)
+                    self.cooldowns[slot] = self.clock() + min(5, 2**attempt)
                     continue
                 if response.status_code == 200:
                     try:
@@ -145,9 +160,13 @@ class OpenRouterClient:
                             raise ProviderFailure("empty_model_output", True)
                         if data["choices"][0].get("finish_reason") == "length":
                             raise ProviderFailure("output_truncated", True)
-                        return {"text": text, "model": data.get("model", model),
-                                "requested_model": model, "usage": data.get("usage", {}),
-                                "latency_seconds": round(self.clock() - start, 3)}
+                        return {
+                            "text": text,
+                            "model": data.get("model", model),
+                            "requested_model": model,
+                            "usage": data.get("usage", {}),
+                            "latency_seconds": round(self.clock() - start, 3),
+                        }
                     except (KeyError, IndexError, ValueError, TypeError):
                         raise ProviderFailure("invalid_provider_response", True) from None
                 status = response.status_code
@@ -167,7 +186,7 @@ class OpenRouterClient:
                         continue
                     delay = retry_after(response.headers, min(30, 2 ** (attempt + 1)) + random.random())
                     self.cooldowns[slot] = self.clock() + delay
-                    last_error = f"rate_limited" if status == 429 else "provider_unavailable"
+                    last_error = "rate_limited" if status == 429 else "provider_unavailable"
                     continue
                 raise ProviderFailure(f"provider_http_{status}")
         if self.daily_quota_exhausted and len(self.daily_quota_exhausted) == len(self.keys):
@@ -178,9 +197,15 @@ class OpenRouterClient:
 
     def structured(self, model, schema, instruction, payload):
         for attempt in range(2):
-            response = self.complete(model, [{"role": "system", "content": instruction},
-                {"role": "user", "content": json.dumps(payload, ensure_ascii=False, default=str)}],
-                schema=schema.model_json_schema(), max_tokens=3500)
+            response = self.complete(
+                model,
+                [
+                    {"role": "system", "content": instruction},
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False, default=str)},
+                ],
+                schema=schema.model_json_schema(),
+                max_tokens=3500,
+            )
             try:
                 return schema.model_validate(parse_json(response["text"]))
             except ValueError:
@@ -195,4 +220,5 @@ class OpenRouterStructuredModel:
 
     def ask(self, schema, instruction, payload):
         from llm import POLICY
+
         return self.client.structured(self.model, schema, POLICY + "\n" + instruction, payload)

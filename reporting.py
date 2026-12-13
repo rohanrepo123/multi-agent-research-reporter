@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import time
 
 from models import Report
 
@@ -14,13 +15,6 @@ def prose(text: str) -> str:
     if re.search(r"https?://|\[[^\]]+\]", text, re.I):
         raise ValueError("Prose contains an unauthorized URL or citation marker.")
     return re.sub(r"([\\`*_{}\[\]<>#|])", r"\\\1", text)
-
-
-def source_metadata(text: str) -> str:
-    """Render untrusted source metadata as plain Markdown text."""
-    text = " ".join(text.split())
-    text = re.sub(r"https?://\S+", "[URL omitted]", text, flags=re.I)
-    return re.sub(r"[\[\]<>`*_{}#|\\]", " ", text).strip()
 
 
 def render_report(report: Report, state: dict) -> str:
@@ -64,17 +58,22 @@ def render_report(report: Report, state: dict) -> str:
         source = sources[sid]
         # Percent-encode Markdown delimiter characters in validated URLs.
         url = source.url.replace("(", "%28").replace(")", "%29").replace(" ", "%20")
-        title = source_metadata(source.title) or "Untitled source"
-        details = [f"retrieved {source.retrieved_at}"]
-        if source.published_at:
-            details.append(f"page-reported date {source_metadata(source.published_at)}")
-        if source.publisher:
-            details.append(f"publisher metadata {source_metadata(source.publisher)}")
-        if source.author:
-            details.append(f"author metadata {source_metadata(source.author)}")
-        lines.append(f"- [{sid}] {title} — {'; '.join(details)}")
+        title = re.sub(r"[\[\]<>\\]", "", " ".join(source.title.split()))
+        lines.append(f"- [{sid}] {title} — retrieved {source.retrieved_at}")
         lines.append(f"[{sid}]: <{url}>")
     return "\n".join(lines) + "\n"
+
+
+def _replace_with_retry(source, destination):
+    """Windows readers/scanners can briefly deny replacement of a closed file."""
+    for attempt in range(5):
+        try:
+            os.replace(source, destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in {5, 32, 33} or attempt == 4:
+                raise
+            time.sleep(0.05 * (2 ** attempt))
 
 
 def _atomic_write(path: Path, writer, overwrite: bool):
@@ -86,7 +85,7 @@ def _atomic_write(path: Path, writer, overwrite: bool):
     try:
         writer(temp)
         if overwrite:
-            os.replace(temp, path)
+            _replace_with_retry(temp, path)
         elif os.name == "nt":
             # Windows rename fails if the destination exists; no hard-link privilege needed.
             os.rename(temp, path)
