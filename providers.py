@@ -3,11 +3,26 @@
 import json
 import os
 import time
+import logging
 from pydantic import ValidationError
 from langchain_openai import ChatOpenAI
 from openrouter_client import MODELS as ROUTER_MODELS, configured_keys, load_environment, parse_json
 
 MODELS = (*ROUTER_MODELS, "openai/gpt-oss-120b", "gpt-4o-mini")
+
+
+def strict_schema(schema):
+    """Build the OpenAI strict subset; retain full validation locally."""
+    if isinstance(schema, list):
+        return [strict_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    result = {key: strict_schema(value) for key, value in schema.items()
+              if key not in {"default", "minimum", "maximum", "minItems", "maxItems", "minLength", "maxLength"}}
+    if result.get("type") == "object":
+        result["additionalProperties"] = False
+        result["required"] = list(result.get("properties", {}))
+    return result
 
 
 def provider(model):
@@ -87,7 +102,14 @@ class Gateway:
                 try:
                     first_event = first_content = None
                     combined = None
-                    for chunk in client.stream(messages, max_tokens=max_tokens):
+                    options = {"max_tokens": max_tokens}
+                    if schema and model == "gpt-4o-mini":
+                        options["response_format"] = {
+                            "type": "json_schema",
+                            "json_schema": {"name": "research_response", "strict": True,
+                                            "schema": strict_schema(schema)},
+                        }
+                    for chunk in client.stream(messages, **options):
                         elapsed = time.perf_counter() - start
                         if first_event is None:
                             first_event = elapsed
@@ -145,6 +167,11 @@ class Gateway:
                 return schema.model_validate(parse_json(result["text"]))
             except (ValidationError, ValueError, json.JSONDecodeError) as exc:
                 last_error = exc
+                details = ([{"loc": list(e["loc"]), "type": e["type"]}
+                            for e in exc.errors(include_input=False, include_url=False)]
+                           if isinstance(exc, ValidationError) else [{"type": type(exc).__name__}])
+                logging.getLogger(__name__).warning("Structured response rejected: schema=%s attempt=%s errors=%s",
+                                                  schema.__name__, attempt + 1, json.dumps(details))
                 if attempt == 2:
                     break
                 # Return only field paths and error types; never echo model output or evidence.
